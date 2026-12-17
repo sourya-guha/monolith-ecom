@@ -11,6 +11,9 @@ import { SocketProvider } from "./lib/socket-context";
 export const metadata: Metadata = {
   title: 'PROJECT-X — Premium Marketplace',
   description: 'Discover curated products from trusted sellers. Shop with confidence on PROJECT-X, the next‑gen e‑commerce experience.',
+  other: {
+    'cuelinks-verification': 'VERIFY-CL-J2JSQQ2S',
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
