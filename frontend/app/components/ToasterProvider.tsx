@@ -7,7 +7,7 @@ interface ToasterProviderProps {
   children: ReactNode;
 }
 
-export default function ToasterProvider({ children }: ToasterProviderProps): any {
+export default function ToasterProvider({ children }: ToasterProviderProps) {
   return (
     <>
       {children}

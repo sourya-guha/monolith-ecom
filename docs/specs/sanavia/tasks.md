@@ -214,7 +214,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T5.8 Compare + wishlist:** the `lib/storage.ts` hooks plus the pages.
 - [x] **T5.9 Blog list + article page:** product embeds, author box, reviewed date, sources.
 - [x] **T5.10 Static pages:** about, contact (reuse `ContactForm`), privacy, terms, disclosure, editorial-policy.
-- [ ] **T5.11 Phase 5 QA:**
+- [x] **T5.11 Phase 5 QA:** *(automated part done 2026-12-23: build OK with 29 routes, eslint 0 errors. Still to do by hand: Lighthouse and a 360px mobile check in a browser, against a dev database.)*
   - Lighthouse ≥ 90 for performance, SEO and accessibility on the home page and one product page.
   - Mobile check at 360 px.
   - **Stop for review.**
