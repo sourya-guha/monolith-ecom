@@ -144,7 +144,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
     - A MuscleBlaze URL → `store.slug='muscleblaze'`, `affiliated:true`.
     - An unknown domain → `store:null`.
     - A paused store → returns its status.
-- [ ] **T3.6 Admin: offer upsert (W2 steps 5–8).**
+- [x] **T3.6 Admin: offer upsert (W2 steps 5–8).**
   - **Files:** `controllers/admin/offers.controller.js`.
   - **Verify:**
     - The second save for the same product+store updates the offer instead of duplicating it.

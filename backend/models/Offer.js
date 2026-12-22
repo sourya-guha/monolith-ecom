@@ -11,6 +11,8 @@ const offerSchema = new mongoose.Schema({
   inStock: { type: Boolean, default: true },
   currency: { type: String, default: 'INR' },
   status: { type: String, enum: ['active', 'inactive', 'stale'], default: 'inactive' },
+  // why an inactive offer is inactive; only 'store' ones are auto-reactivated by the campaign sync
+  inactiveReason: { type: String, enum: ['manual', 'store', 'unaffiliated', null], default: null },
   lastCheckedAt: Date,
   source: { type: String, enum: ['manual', 'import', 'feed'], default: 'manual' },
 }, { timestamps: true });

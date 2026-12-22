@@ -86,3 +86,28 @@ test('a failing page aborts before any write', async () => {
   await assert.rejects(syncCampaigns(), /boom/);
   assert.strictEqual(await Store.countDocuments(), 0);
 });
+
+test('store becoming linkable again re-activates sync-deactivated offers only', async () => {
+  const cat = await Category.create({ name: 'P', slug: 'p' });
+  const store = await Store.create({ name: 'S', slug: 's', domain: 's.com', cuelinks: { campaignId: 7, accessStatus: 'open' } });
+  const prod = await Product.create({ title: 'W', slug: 'w', categoryId: cat._id, status: 'published' });
+  const prod2 = await Product.create({ title: 'W2', slug: 'w2', categoryId: cat._id, status: 'published' });
+  const mk = (p, price) => Offer.create({ productId: p._id, storeId: store._id, storeUrl: 'https://s.com/p', affiliated: true, price, status: 'active' });
+  const synced = await mk(prod, 500);
+  const manual = await mk(prod2, 700);
+  await Offer.updateOne({ _id: manual._id }, { status: 'inactive', inactiveReason: 'manual' });
+
+  stubPages([[camp(7, 's.com', 'pending')]]);
+  assert.strictEqual((await syncCampaigns()).result.offersDeactivated, 1);
+  const off = await Offer.findById(synced._id);
+  assert.strictEqual(off.status, 'inactive');
+  assert.strictEqual(off.inactiveReason, 'store');
+  assert.strictEqual((await Product.findById(prod._id)).lowestPrice, null);
+
+  stubPages([[camp(7, 's.com', 'approved')]]);
+  const r = (await syncCampaigns()).result;
+  assert.strictEqual(r.offersReactivated, 1);
+  assert.strictEqual((await Offer.findById(synced._id)).status, 'active');
+  assert.strictEqual((await Offer.findById(manual._id)).status, 'inactive');
+  assert.strictEqual((await Product.findById(prod._id)).lowestPrice, 500);
+});

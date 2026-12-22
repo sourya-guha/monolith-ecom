@@ -1,4 +1,5 @@
-// W3: daily Cuelinks campaign sync -> Store rows; offers of non-linkable stores go inactive.
+// W3: daily Cuelinks campaign sync -> Store rows; offers of non-linkable stores go inactive
+// (inactiveReason:'store') and come back when the store is linkable again.
 const cuelinks = require('../../services/cuelinks');
 const Store = require('../../models/Store');
 const Offer = require('../../models/Offer');
@@ -104,9 +105,19 @@ async function runSync() {
   }).distinct('_id');
   const productIds = await Offer.find({ storeId: { $in: blocked }, status: 'active' }).distinct('productId');
   if (productIds.length) {
-    const r = await Offer.updateMany({ storeId: { $in: blocked }, status: 'active' }, { $set: { status: 'inactive' } });
+    const r = await Offer.updateMany({ storeId: { $in: blocked }, status: 'active' }, { $set: { status: 'inactive', inactiveReason: 'store' } });
     summary.offersDeactivated = r.modifiedCount;
     for (const pid of productIds) await recomputeProduct(pid);
+  }
+
+  // Stores that became linkable again: re-activate offers the sync itself deactivated.
+  summary.offersReactivated = 0;
+  const reactivate = await Offer.find({ status: 'inactive', inactiveReason: 'store', affiliated: true, storeId: { $nin: blocked } })
+    .select('_id productId').lean();
+  if (reactivate.length) {
+    const r = await Offer.updateMany({ _id: { $in: reactivate.map((o) => o._id) } }, { $set: { status: 'active', inactiveReason: null } });
+    summary.offersReactivated = r.modifiedCount;
+    for (const pid of new Set(reactivate.map((o) => String(o.productId)))) await recomputeProduct(pid);
   }
 
   summary.ms = Date.now() - started;

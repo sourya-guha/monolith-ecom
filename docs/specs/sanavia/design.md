@@ -179,7 +179,7 @@ Retries 429/5xx with exponential backoff (3 tries). Times out after 8 s. Never l
    4. fuzzy-match existing products by title words in the URL slug → matchedProducts (top 5)
 ◀─ UI shows: store logo, campaign status pill, ✓/✗ affiliated, tracking URL, product picker
 [Pick product | Create new inline] + price, mrp, inStock ─▶ POST /offers
-   5. upsert Offer {productId, storeId}; status = affiliated ? 'active' : 'inactive'
+   5. server re-derives store + tracking URL from `url` (never trusts client); upsert Offer {productId, storeId}; status = (affiliated && store.linkable) ? 'active' : 'inactive', with inactiveReason 'unaffiliated'|'store'|'manual'. Body: `{url, price, mrp?, inStock?, productId | product:{title,brand,categoryId,image}, publish?}`; inline products are `draft` unless `publish:true`; no matching store → 422
    6. if price changed → PriceHistory row
    7. recomputeProduct(productId)  (lowestPrice, valueMetric, offerCount)
    8. invalidate Redis keys product:<slug>, listings:*, offer:<offerId> (/go cache)
@@ -188,7 +188,7 @@ Retries 429/5xx with exponential backoff (3 tries). Times out after 8 s. Never l
 The same component is embedded in the Product editor's **Offers** tab, with the product already set.
 
 ### W3: Daily campaign sync (03:00 IST)
-Take a Redis lock `lock:syncCampaigns`, then page through all campaigns. For each one, upsert the Store by `cuelinks.campaignId` (domain from `campaign.domain`) and update the commission, cookie, status and EPC. Stores that no longer appear get `accessStatus='missing'`. Offers whose store isn't linkable get `status='inactive'` so they disappear from public pages. Finally, log a summary.
+Take a Redis lock `lock:syncCampaigns`, then page through all campaigns. For each one, upsert the Store by `cuelinks.campaignId` (domain from `campaign.domain`) and update the commission, cookie, status and EPC. Stores that no longer appear get `accessStatus='missing'`. Offers whose store isn't linkable get `status='inactive'`, `inactiveReason='store'` so they disappear from public pages; when the store becomes linkable again the sync re-activates exactly those (affiliated, reason `store`) offers. Finally, log a summary.
 
 ### W4: Daily transaction sync (04:00 IST)
 Read the `updated_since` value stored by the last run, then page through `/transactions`. Upsert each Conversion by `cuelinksTxnId`, and set `clickId = subId` when it's a valid ObjectId. Store the new cursor.
