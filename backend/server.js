@@ -5,7 +5,6 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const connectDB = require('./config/db');
 const { connectRedis, redisClient } = require('./config/redis');
-const { connectKafka, produceMessage, getKafkaStatus } = require('./config/kafka');
 const { verifySmtpConnection } = require('./utils/email');
 const { logDependencyError } = require('./utils/dependency-logger');
 const mongoose = require('mongoose');
@@ -29,11 +28,10 @@ app.get('/health', (req, res) => {
   const dependencies = {
     mongodb: mongoose.connection.readyState === 1 ? 'connected' : 'unavailable',
     redis: redisClient.isReady ? 'connected' : 'unavailable',
-    kafka: getKafkaStatus(),
   };
   const databaseReady = dependencies.mongodb === 'connected';
   res.status(databaseReady ? 200 : 503).json({
-    status: databaseReady && dependencies.redis === 'connected' && dependencies.kafka === 'connected'
+    status: databaseReady && dependencies.redis === 'connected'
       ? 'ok'
       : 'degraded',
     dependencies,
@@ -100,31 +98,6 @@ async function startServer() {
 
   connectRedis().catch(() => {
     console.warn('[redis] optional dependency unavailable; cache will bypass Redis');
-  });
-
-  connectKafka(async (data) => {
-    const { conversationId, senderId, text } = data;
-    if (!conversationId || !senderId || !text) {
-      const error = new Error('Chat event is missing conversationId, senderId, or text');
-      error.code = 'INVALID_CHAT_EVENT';
-      throw error;
-    }
-
-    try {
-      await ChatMessage.create({
-        conversation: conversationId,
-        sender: senderId,
-        text,
-        readBy: [senderId],
-      });
-
-      await ChatConversation.findByIdAndUpdate(conversationId, {
-        $set: { lastMessage: text, lastMessageAt: new Date() },
-      });
-    } catch (error) {
-      logDependencyError('mongodb', 'persist_chat_message', error, { conversationId });
-      throw error;
-    }
   });
 
   const { startCronJobs } = require('./cron/scheduler');

@@ -63,7 +63,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
     - remove the socket.io block and the `http` server wrapper from `server.js` (use `app.listen`),
     - uninstall `socket.io`.
   - **Verify:** the server boots. `GET /api/health` (or similar) returns 200.
-- [ ] **T1.7 Backend: Kafka and ML.**
+- [x] **T1.7 Backend: Kafka and ML.**
   - **Files:** delete `config/kafka.js`, `ml/`, `models/UserFeed.js`, `UserProductAffinity.js`, `UserAnalytics.js`, `ProductAnalytics.js`. Remove ML jobs from `cron/scheduler.js` and the Kafka init from `server.js`. Uninstall `kafkajs` and `@tensorflow/tfjs`. Remove the `ml/models/*` entry from `nodemon.json`.
   - **Verify:** the server boots. `npm ls` shows no tfjs or kafkajs.
 - [ ] **T1.8 Backend: auth becomes admin only.**
