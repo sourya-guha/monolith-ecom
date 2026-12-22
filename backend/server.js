@@ -9,6 +9,7 @@ const { logDependencyError } = require('./utils/dependency-logger');
 const mongoose = require('mongoose');
 
 const app = express();
+app.set('trust proxy', 1); // Render sits behind a proxy (rate limit + ipHash)
 
 const corsOptions = {
   origin: process.env.FRONTEND_URL || true,
@@ -72,6 +73,7 @@ if (process.env.DISABLE_LIMITER !== 'true') {
 app.get('/', (req, res) => {
   res.json({ message: 'Ecommerce API is running' });
 });
+app.use('/api/public', require('./routes/public.routes'));
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/admin', require('./routes/admin.routes'));
 

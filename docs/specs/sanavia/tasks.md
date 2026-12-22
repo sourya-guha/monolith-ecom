@@ -134,7 +134,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
     - A Click row exists.
     - A bot UA → 302 with no Click.
     - An inactive offer → 302 to the product page.
-- [ ] **T3.4 Public catalog API.**
+- [x] **T3.4 Public catalog API.**
   - **Files:** `routes/public.routes.js`, `controllers/public/*.js`.
   - **Do:** build `GET /categories`, `/products` (filters, sort, facets, paging), `/products/:slug`, `/products/:slug/price-history`, `/compare`, `/articles`, `/articles/:slug` and `/sitemap-data`, with Redis caching and invalidation helpers.
   - **Verify:** curl each one. Filters work together, e.g. category + maxPrice + spec.

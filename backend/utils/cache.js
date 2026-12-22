@@ -74,3 +74,25 @@ const clearCachePattern = async (pattern) => {
 };
 
 module.exports = { getCache, setCache, clearCachePattern };
+
+/**
+ * Invalidate catalog caches after offer/product changes (design W2 step 8).
+ * @param {{slugs?: string[], offerIds?: any[]}} opts
+ */
+const invalidateCatalog = async ({ slugs = [], offerIds = [] } = {}) => {
+  const tasks = [clearCachePattern('listing:*'), clearCachePattern('compare:*'), clearCachePattern('sitemap:*')];
+  for (const s of slugs.filter(Boolean)) tasks.push(clearCachePattern(`product:${s}*`));
+  if (offerIds.length) tasks.push(redisDel(offerIds.map((id) => `offer:${id}`)));
+  await Promise.all(tasks);
+};
+
+async function redisDel(keys) {
+  try {
+    if (!redisClient.isReady) return;
+    await redisClient.del(keys);
+  } catch (err) {
+    console.error('[cache] Error deleting keys:', err.message);
+  }
+}
+
+module.exports.invalidateCatalog = invalidateCatalog;

@@ -1,0 +1,300 @@
+// Public catalog API (design §4). Only status:'published' products are visible.
+const mongoose = require('mongoose');
+const Category = require('../../models/Category');
+const Product = require('../../models/Product');
+const Offer = require('../../models/Offer');
+const Store = require('../../models/Store');
+const PriceHistory = require('../../models/PriceHistory');
+const Article = require('../../models/Article');
+const { getCache, setCache } = require('../../utils/cache');
+
+const PAGE_SIZE = 24;
+const isId = (v) => mongoose.isValidObjectId(v) && /^[a-f0-9]{24}$/i.test(String(v));
+const goUrl = (offerId) => `/go/${offerId}`;
+const num = (v) => {
+  if (v === undefined || v === '') return undefined;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : undefined;
+};
+const list = (v) => (v === undefined ? [] : String(v).split(',').map((s) => s.trim()).filter(Boolean));
+
+async function cached(key, ttl, build) {
+  const hit = await getCache(key);
+  if (hit) return hit;
+  const data = await build();
+  if (data) await setCache(key, data, ttl);
+  return data;
+}
+
+// ---- Categories ----
+exports.categories = async (req, res, next) => {
+  try {
+    const data = await cached('listing:categories', 300, async () => {
+      const all = await Category.find({ active: true }).sort({ order: 1, name: 1 }).lean();
+      const byId = new Map(all.map((c) => [String(c._id), { ...c, children: [] }]));
+      const roots = [];
+      for (const c of byId.values()) {
+        const parent = c.parentId && byId.get(String(c.parentId));
+        (parent ? parent.children : roots).push(c);
+      }
+      return { items: roots };
+    });
+    res.json(data);
+  } catch (err) { next(err); }
+};
+
+// ---- Listing ----
+async function categoryIds(slug) {
+  const cat = await Category.findOne({ slug: String(slug).toLowerCase(), active: true }).lean();
+  if (!cat) return null;
+  const kids = await Category.find({ parentId: cat._id }).distinct('_id');
+  return [cat._id, ...kids];
+}
+
+function specCondition(raw) {
+  const m = /^(min|max):(-?\d+(\.\d+)?)$/.exec(raw);
+  if (m) return { [m[1] === 'min' ? '$gte' : '$lte']: Number(m[2]) };
+  if (raw === 'true' || raw === 'false') return { $in: [raw === 'true', raw] };
+  const n = num(raw);
+  return n !== undefined ? { $in: [n, raw] } : raw;
+}
+
+// Builds the Mongo filter. `skip` lists filter groups to leave out (for facet counts).
+async function buildFilter(q, skip = []) {
+  const and = [{ status: 'published' }];
+  if (q.category) {
+    const ids = await categoryIds(q.category);
+    if (!ids) return null;
+    and.push({ categoryId: { $in: ids } });
+  }
+  if (q.goal) and.push({ goals: { $in: list(q.goal) } });
+  if (!skip.includes('price')) {
+    const min = num(q.minPrice); const max = num(q.maxPrice);
+    if (min !== undefined || max !== undefined) {
+      and.push({ lowestPrice: { ...(min !== undefined ? { $gte: min } : {}), ...(max !== undefined ? { $lte: max } : {}) } });
+    }
+  }
+  if (q.brand && !skip.includes('brand')) and.push({ brand: { $in: list(q.brand) } });
+  if (q.store) {
+    const stores = await Store.find({ slug: { $in: list(q.store).map((s) => s.toLowerCase()) } }).distinct('_id');
+    const pids = await Offer.find({ storeId: { $in: stores }, status: 'active' }).distinct('productId');
+    and.push({ _id: { $in: pids } });
+  }
+  if (q.inStock === 'true') and.push({ lowestPrice: { $ne: null } });
+  for (const [k, v] of Object.entries(q)) {
+    if (k.startsWith('spec.') && k.length > 5 && typeof v === 'string') {
+      and.push({ [`specs.${k.slice(5).replace(/[^\w-]/g, '')}`]: specCondition(v) });
+    }
+  }
+  if (q.q) and.push({ $text: { $search: String(q.q).slice(0, 100) } });
+  return { $and: and };
+}
+
+const SORTS = {
+  score: { sanaviaScore: -1, _id: 1 },
+  value: { _nullLast: 1, valueMetric: 1, _id: 1 },
+  price_asc: { _nullLast: 1, lowestPrice: 1, _id: 1 },
+  price_desc: { lowestPrice: -1, _id: 1 },
+  newest: { publishedAt: -1, _id: -1 },
+};
+
+async function toCards(products) {
+  if (!products.length) return [];
+  const cats = await Category.find({ _id: { $in: products.map((p) => p.categoryId) } }).lean();
+  const catMap = new Map(cats.map((c) => [String(c._id), c]));
+  const offers = await Offer.find({ _id: { $in: products.map((p) => p.lowestOfferId).filter(Boolean) } })
+    .populate('storeId', 'name slug logo').lean();
+  const offerMap = new Map(offers.map((o) => [String(o._id), o]));
+  return products.map((p) => {
+    const cat = catMap.get(String(p.categoryId));
+    const o = p.lowestOfferId && offerMap.get(String(p.lowestOfferId));
+    const specs = p.specs instanceof Map ? Object.fromEntries(p.specs) : (p.specs || {});
+    const keySpecs = ((cat && cat.specFields) || []).filter((f) => f.filterable && specs[f.key] != null).slice(0, 4)
+      .map((f) => ({ key: f.key, label: f.label, unit: f.unit, value: specs[f.key] }));
+    return {
+      id: p._id,
+      title: p.title, slug: p.slug, brand: p.brand, image: (p.images || [])[0] || null,
+      category: cat ? { name: cat.name, slug: cat.slug } : null,
+      sanaviaScore: p.sanaviaScore ?? null, keySpecs,
+      valueMetric: p.valueMetric ?? null, valueMetricLabel: cat?.valueMetric?.label || null,
+      lowestPrice: p.lowestPrice ?? null, offerCount: p.offerCount || 0,
+      mrp: o?.mrp ?? null,
+      store: o && o.storeId ? { name: o.storeId.name, slug: o.storeId.slug, logo: o.storeId.logo } : null,
+      goUrl: o ? goUrl(o._id) : null,
+    };
+  });
+}
+
+exports.products = async (req, res, next) => {
+  try {
+    const q = req.query;
+    const sort = SORTS[q.sort] ? q.sort : 'score';
+    const page = Math.max(1, parseInt(q.page, 10) || 1);
+    const key = `listing:products:${JSON.stringify(Object.keys(q).sort().map((k) => [k, q[k]]))}`;
+    const data = await cached(key, 120, async () => {
+      const filter = await buildFilter(q);
+      if (!filter) return { items: [], page, totalPages: 0, total: 0, facets: { brands: [], priceRange: { min: null, max: null } } };
+      const sortSpec = SORTS[sort];
+      const pipeline = [
+        { $match: filter },
+        { $addFields: { _nullLast: { $cond: [{ $eq: [{ $ifNull: [`$${sort === 'value' ? 'valueMetric' : 'lowestPrice'}`, null] }, null] }, 1, 0] } } },
+        { $sort: sortSpec },
+      ];
+      const [rows, totalArr] = await Promise.all([
+        Product.aggregate([...pipeline, { $skip: (page - 1) * PAGE_SIZE }, { $limit: PAGE_SIZE }]),
+        Product.aggregate([{ $match: filter }, { $count: 'n' }]),
+      ]);
+      const total = totalArr[0]?.n || 0;
+      const brandFilter = await buildFilter(q, ['brand']);
+      const priceFilter = await buildFilter(q, ['price']);
+      const [brands, price] = await Promise.all([
+        Product.aggregate([{ $match: brandFilter }, { $match: { brand: { $nin: [null, ''] } } },
+          { $group: { _id: '$brand', count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } }, { $limit: 50 }]),
+        Product.aggregate([{ $match: priceFilter }, { $match: { lowestPrice: { $ne: null } } },
+          { $group: { _id: null, min: { $min: '$lowestPrice' }, max: { $max: '$lowestPrice' } } }]),
+      ]);
+      return {
+        items: await toCards(rows), page, total, totalPages: Math.ceil(total / PAGE_SIZE),
+        facets: {
+          brands: brands.map((b) => ({ name: b._id, count: b.count })),
+          priceRange: { min: price[0]?.min ?? null, max: price[0]?.max ?? null },
+        },
+      };
+    });
+    res.json(data);
+  } catch (err) { next(err); }
+};
+
+// ---- Detail ----
+async function activeOffers(productId) {
+  const offers = await Offer.find({ productId, status: 'active' }).populate('storeId', 'name slug logo active').sort({ price: 1 }).lean();
+  const live = offers.filter((o) => o.storeId && o.storeId.active !== false);
+  const best = live.find((o) => o.inStock);
+  return live.map((o) => ({
+    id: o._id,
+    store: { name: o.storeId.name, slug: o.storeId.slug, logo: o.storeId.logo },
+    price: o.price, mrp: o.mrp ?? null, inStock: o.inStock, lastCheckedAt: o.lastCheckedAt || null,
+    discountPct: o.mrp > o.price ? Math.round((1 - o.price / o.mrp) * 100) : null,
+    goUrl: goUrl(o._id), isLowest: !!best && String(best._id) === String(o._id),
+  }));
+}
+
+async function similar(p) {
+  if (p.lowestPrice == null) {
+    return toCards(await Product.find({ categoryId: p.categoryId, status: 'published', _id: { $ne: p._id } })
+      .sort({ sanaviaScore: -1 }).limit(6).lean());
+  }
+  return toCards(await Product.find({
+    categoryId: p.categoryId, status: 'published', _id: { $ne: p._id },
+    lowestPrice: { $gte: p.lowestPrice * 0.7, $lte: p.lowestPrice * 1.3 },
+  }).sort({ sanaviaScore: -1 }).limit(6).lean());
+}
+
+exports.product = async (req, res, next) => {
+  try {
+    const slug = String(req.params.slug).toLowerCase();
+    const data = await cached(`product:${slug}`, 120, async () => {
+      const p = await Product.findOne({ slug, status: 'published' }).lean();
+      if (!p) return null;
+      const category = await Category.findById(p.categoryId).lean();
+      const [offers, sim] = await Promise.all([activeOffers(p._id), similar(p)]);
+      const { __v, ...rest } = p;
+      return { product: { ...rest, category: category ? { name: category.name, slug: category.slug, specFields: category.specFields, scoreConfig: category.scoreConfig, valueMetric: category.valueMetric } : null }, offers, similar: sim };
+    });
+    if (!data) return res.status(404).json({ message: 'Product not found' });
+    res.json(data);
+  } catch (err) { next(err); }
+};
+
+exports.priceHistory = async (req, res, next) => {
+  try {
+    const slug = String(req.params.slug).toLowerCase();
+    const data = await cached(`product:${slug}:history`, 300, async () => {
+      const p = await Product.findOne({ slug, status: 'published' }).select('_id').lean();
+      if (!p) return null;
+      const since = new Date(Date.now() - 365 * 24 * 3600 * 1000);
+      const rows = await PriceHistory.find({ productId: p._id, at: { $gte: since } }).sort({ at: 1 }).lean();
+      const prices = rows.map((r) => r.price);
+      return {
+        points: rows.map((r) => ({ offerId: r.offerId, price: r.price, at: r.at })),
+        min: prices.length ? Math.min(...prices) : null,
+        max: prices.length ? Math.max(...prices) : null,
+        avg: prices.length ? Math.round(prices.reduce((a, b) => a + b, 0) / prices.length) : null,
+        current: prices.length ? prices[prices.length - 1] : null,
+      };
+    });
+    if (!data) return res.status(404).json({ message: 'Product not found' });
+    res.json(data);
+  } catch (err) { next(err); }
+};
+
+exports.compare = async (req, res, next) => {
+  try {
+    const refs = list(req.query.ids).slice(0, 4);
+    if (!refs.length) return res.status(400).json({ message: 'ids is required', field: 'ids' });
+    const data = await cached(`compare:${refs.join(',')}`, 120, async () => {
+      const ids = refs.filter(isId);
+      const slugs = refs.filter((r) => !isId(r)).map((s) => s.toLowerCase());
+      const products = await Product.find({ status: 'published', $or: [{ _id: { $in: ids } }, { slug: { $in: slugs } }] }).lean();
+      const cards = await toCards(products);
+      const cats = await Category.find({ _id: { $in: products.map((p) => p.categoryId) } }).lean();
+      const catMap = new Map(cats.map((c) => [String(c._id), c]));
+      return {
+        items: cards.map((c, i) => ({
+          ...c, specs: products[i].specs || {}, scores: products[i].scores || {},
+          pros: products[i].pros, cons: products[i].cons,
+          specFields: catMap.get(String(products[i].categoryId))?.specFields || [],
+        })),
+      };
+    });
+    res.json(data);
+  } catch (err) { next(err); }
+};
+
+// ---- Articles ----
+exports.articles = async (req, res, next) => {
+  try {
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const filter = { status: 'published' };
+    if (req.query.category) {
+      const c = await Category.findOne({ slug: String(req.query.category).toLowerCase() }).select('_id').lean();
+      filter.categoryId = c ? c._id : null;
+    }
+    const data = await cached(`listing:articles:${page}:${req.query.category || ''}`, 120, async () => {
+      const [items, total] = await Promise.all([
+        Article.find(filter).select('-body').sort({ publishedAt: -1 }).skip((page - 1) * 12).limit(12).lean(),
+        Article.countDocuments(filter),
+      ]);
+      return { items, page, total, totalPages: Math.ceil(total / 12) };
+    });
+    res.json(data);
+  } catch (err) { next(err); }
+};
+
+exports.article = async (req, res, next) => {
+  try {
+    const slug = String(req.params.slug).toLowerCase();
+    const data = await cached(`listing:article:${slug}`, 120, async () => {
+      const a = await Article.findOne({ slug, status: 'published' }).lean();
+      if (!a) return null;
+      const products = a.productIds?.length
+        ? await toCards(await Product.find({ _id: { $in: a.productIds }, status: 'published' }).lean()) : [];
+      return { article: a, products };
+    });
+    if (!data) return res.status(404).json({ message: 'Article not found' });
+    res.json(data);
+  } catch (err) { next(err); }
+};
+
+exports.sitemapData = async (req, res, next) => {
+  try {
+    const data = await cached('sitemap:data', 300, async () => {
+      const pick = (m, f) => m.find(f).select('slug updatedAt').lean();
+      const [products, categories, articles] = await Promise.all([
+        pick(Product, { status: 'published' }), pick(Category, { active: true }), pick(Article, { status: 'published' }),
+      ]);
+      return { products, categories, articles };
+    });
+    res.json(data);
+  } catch (err) { next(err); }
+};

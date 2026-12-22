@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const c = require('../controllers/public/catalog.controller');
+
+router.get('/categories', c.categories);
+router.get('/products', c.products);
+router.get('/products/:slug', c.product);
+router.get('/products/:slug/price-history', c.priceHistory);
+router.get('/compare', c.compare);
+router.get('/articles', c.articles);
+router.get('/articles/:slug', c.article);
+router.get('/sitemap-data', c.sitemapData);
+
+module.exports = router;

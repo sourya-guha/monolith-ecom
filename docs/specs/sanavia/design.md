@@ -123,10 +123,12 @@ TTL index of 400 days on `createdAt`.
 | GET | `/categories` | Tree + specFields |
 | GET | `/products` | Query: `category, goal, minPrice, maxPrice, brand, store, inStock, spec.<key>=..., q, sort, page`. Returns cards + facet counts |
 | GET | `/products/:slug` | Product + active offers (store joined) + similar |
-| GET | `/products/:slug/price-history` | |
+| GET | `/products/:slug/price-history` | `{points[{offerId,price,at}], min, max, avg, current}` (last 365 d) |
 | GET | `/compare?ids=` | Max 4 |
 | GET | `/articles`, `/articles/:slug` | |
 | GET | `/sitemap-data` | Slugs + updatedAt, used by Next's sitemap.ts |
+
+`/products` returns `{items, page, totalPages, total, facets:{brands, priceRange}}` (24/page). Spec filters: `spec.<key>=value` or `min:`/`max:` prefix for numbers. Cards carry `goUrl: /go/<offerId>`. Cached 60–300 s under `listing:*`, `product:<slug>*`, `compare:*`, `sitemap:*`; invalidate with `utils/cache.invalidateCatalog`. Tests run with `--test-concurrency=1` (parallel mongod starts time out).
 
 ### Click-out
 | GET | `/go/:offerId` | See workflow W1 |
