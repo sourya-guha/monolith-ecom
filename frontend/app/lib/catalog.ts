@@ -149,3 +149,12 @@ export async function getArticle(slug: string): Promise<{ article: ArticleItem; 
   if (r.ok) return r.data;
   return r.status === 404 ? null : undefined;
 }
+
+/** Product cards for slugs (max 4 per request). Missing/unpublished slugs are simply absent. */
+export async function getCardsBySlugs(slugs: string[]): Promise<ProductCardData[]> {
+  const unique = [...new Set(slugs)];
+  const chunks: string[][] = [];
+  for (let i = 0; i < unique.length; i += 4) chunks.push(unique.slice(i, i + 4));
+  const parts = await Promise.all(chunks.map((c) => getJson<{ items: ProductCardData[] }>(`/public/compare?ids=${encodeURIComponent(c.join(','))}`, { revalidate: 1800 })));
+  return parts.flatMap((r) => (r.ok && Array.isArray(r.data.items) ? r.data.items : []));
+}
