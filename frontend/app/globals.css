@@ -1,27 +1,52 @@
 @import "tailwindcss";
-@plugin "daisyui";
 
-/* ── Design Tokens ───────────────────────────────────── */
+@plugin "daisyui" {
+  themes: light --default;
+}
+
+/* ── Design Tokens (Sanavia, light theme) ─────────────── */
+@theme {
+  --color-sage: #5E8C6A;
+  --color-teal-deep: #1F4E4A;
+  --color-cream: #FAF7F2;
+  --color-mist: #EEF3EF;
+  --color-apricot: #F2A65A;
+  --color-ink: #1E2422;
+  --color-ink-soft: #4A5753;
+  --color-score-green: #2E7D4F;
+  --color-score-amber: #C98A1B;
+  --color-score-red: #B5473A;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+
+  --font-heading: 'Outfit', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 1px 2px rgba(31, 78, 74, 0.05), 0 6px 20px rgba(31, 78, 74, 0.07);
+  --shadow-lift: 0 2px 4px rgba(31, 78, 74, 0.06), 0 14px 32px rgba(31, 78, 74, 0.12);
+}
+
 :root {
-  --bg-deep:       #0a0a0f;
-  --bg-card:       #12121a;
-  --bg-elevated:   #1a1a2e;
-  --bg-surface:    #22223a;
+  --bg-deep:       #FAF7F2;
+  --bg-card:       #FFFFFF;
+  --bg-elevated:   #EEF3EF;
+  --bg-surface:    #E3EBE5;
 
-  --accent-start:  #7c3aed;
-  --accent-end:    #4f46e5;
-  --accent-rose:   #f43f5e;
-  --accent-pink:   #ec4899;
-  --accent-amber:  #f59e0b;
-  --accent-emerald:#10b981;
+  --accent-start:  #5E8C6A;
+  --accent-end:    #1F4E4A;
+  --accent-rose:   #B5473A;
+  --accent-pink:   #B5473A;
+  --accent-amber:  #C98A1B;
+  --accent-emerald:#2E7D4F;
 
-  --text-primary:  #f8fafc;
-  --text-secondary:#94a3b8;
-  --text-muted:    #64748b;
+  --text-primary:  #1E2422;
+  --text-secondary:#4A5753;
+  --text-muted:    #5F6D68;
 
-  --glass-bg:      rgba(255,255,255,0.04);
-  --glass-border:  rgba(255,255,255,0.08);
-  --glass-hover:   rgba(255,255,255,0.08);
+  --glass-bg:      #FFFFFF;
+  --glass-border:  rgba(31,78,74,0.12);
+  --glass-hover:   #F4F8F5;
 
   --radius-sm:     0.5rem;
   --radius-md:     0.75rem;
@@ -42,25 +67,33 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  background: var(--bg-deep);
-  color: var(--text-primary);
+  font-family: var(--font-sans);
+  background: var(--color-cream);
+  color: var(--color-ink);
   min-height: 100vh;
   overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Outfit', 'Inter', sans-serif;
+  font-family: var(--font-heading);
+  color: var(--color-teal-deep);
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+:focus-visible {
+  outline: 2px solid var(--color-teal-deep);
+  outline-offset: 2px;
 }
 
 /* ── Scrollbar ───────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--color-cream); }
 ::-webkit-scrollbar-thumb {
-  background: var(--bg-elevated);
+  background: #C9D6CD;
   border-radius: 999px;
 }
-::-webkit-scrollbar-thumb:hover { background: var(--accent-start); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-sage); }
 
 /* ── Keyframes ───────────────────────────────────────── */
 @keyframes float {
@@ -295,6 +328,6 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Selection ───────────────────────────────────────── */
 ::selection {
-  background: rgba(124, 58, 237, 0.3);
-  color: white;
+  background: rgba(94, 140, 106, 0.3);
+  color: var(--color-ink);
 }

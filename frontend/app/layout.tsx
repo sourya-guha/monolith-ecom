@@ -6,8 +6,12 @@ import Navbar from "./components/Navbar";
 import ToasterProvider from "./components/ToasterProvider";
 
 export const metadata: Metadata = {
-  title: 'PROJECT-X — Premium Marketplace',
-  description: 'Discover curated products from trusted sellers. Shop with confidence on PROJECT-X, the next‑gen e‑commerce experience.',
+  title: {
+    default: 'Sanavia — the healthy way to choose',
+    template: '%s · Sanavia',
+  },
+  description:
+    'Compare health and wellness products in India: supplements, home health devices and fitness gear, scored and priced across trusted stores.',
   other: {
     'cuelinks-verification': 'VERIFY-CL-J2JSQQ2S',
   },
@@ -15,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" className="dark">
+    <html lang="en" data-theme="light">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -24,7 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#0a0a0f] text-[#f8fafc] antialiased">
+      <body className="bg-cream text-ink antialiased">
         <ToasterProvider>
           <Navbar />
           <main className="min-h-screen">{children}</main>

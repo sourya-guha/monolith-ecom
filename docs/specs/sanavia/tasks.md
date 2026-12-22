@@ -196,7 +196,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T4.8 Phase 4 QA.** *(automated part done 2026-12-23: 67/67 backend tests, frontend build OK. Still to do: the hands-on "5 products via Quick Add" check, once MONGO_URI points to a separate dev database.)* Add 5 real products through Quick Add from 3 different stores. **Stop for review.**
 
 ## Phase 5: Public site
-- [ ] **T5.1 Design tokens.**
+- [x] **T5.1 Design tokens.**
   - **Do:** in `globals.css`, add the `@theme` colours and radii from design.md §6, switch to the light theme, and drop `data-theme="dark"` in `layout.tsx`. **Keep the Cuelinks meta.** Set the metadata title to "Sanavia: the healthy way to choose".
   - **Verify:** visual check.
 - [ ] **T5.2 Header, footer and logo.**
