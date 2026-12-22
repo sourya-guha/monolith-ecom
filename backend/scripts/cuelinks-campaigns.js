@@ -5,22 +5,15 @@ require('dotenv').config({ quiet: true });
 const fs = require('fs');
 const path = require('path');
 
-const BASE = 'https://developers.cuelinks.com/pub_api/v3';
-const KEY = process.env.CUELINKS_API_KEY;
-if (!KEY) { console.error('CUELINKS_API_KEY missing in .env'); process.exit(1); }
+const { listCampaigns } = require('../services/cuelinks');
+
+if (!process.env.CUELINKS_API_KEY) { console.error('CUELINKS_API_KEY missing in .env'); process.exit(1); }
 
 const HEALTH_WORDS = [
   'health', 'wellness', 'well being', 'wellbeing', 'fitness', 'nutrition', 'supplement',
   'protein', 'vitamin', 'pharma', 'medic', 'ayur', 'sport', 'gym', 'yoga', 'sleep',
   'mattress', 'personal care', 'beauty', 'grooming', 'diet', 'organic', 'herbal',
 ];
-
-const api = async (p, params = {}) => {
-  const qs = new URLSearchParams(params).toString();
-  const res = await fetch(`${BASE}${p}?${qs}`, { headers: { Authorization: `Token ${KEY}` } });
-  if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
-  return res.json();
-};
 
 const isHealth = (c) => {
   const text = [c.name, c.domain, ...(c.categories || []).map((x) => x.name)].join(' ').toLowerCase();
@@ -36,7 +29,7 @@ const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const all = [];
   let page = 1;
   for (;;) {
-    const { data, meta } = await api('/campaigns', { country_id: 252, per_page: 500, page });
+    const { data, meta } = await listCampaigns({ page });
     all.push(...data);
     process.stdout.write(`page ${page}/${meta.total_pages} (${all.length}/${meta.total})\r`);
     if (!meta.next_page) break;
