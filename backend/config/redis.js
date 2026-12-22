@@ -1,7 +1,9 @@
 const { createClient } = require('redis');
 const { logDependencyError } = require('../utils/dependency-logger');
 
-const redisUrl = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
+// Redis is an optional cache. Leave REDIS_URL empty to run without it.
+const redisEnabled = Boolean((process.env.REDIS_URL || '').trim());
+const redisUrl = redisEnabled ? process.env.REDIS_URL.trim() : 'redis://127.0.0.1:6379';
 const redisHost = (() => {
   try {
     return new URL(redisUrl).host;
@@ -15,6 +17,8 @@ const client = createClient({
   socket: {
     tls: redisUrl.startsWith('rediss://'),
     rejectUnauthorized: false, // Required for some hosted Redis services like Upstash if they use self-signed certs
+    // Back off when Redis is unreachable: 1s, 2s, 4s ... capped at 30s.
+    reconnectStrategy: (retries) => Math.min(1000 * 2 ** retries, 30000),
   },
 });
 
@@ -45,11 +49,19 @@ client.on('ready', () => {
   suppressedErrorCount = 0;
 });
 
+let lastReconnectLogAt = 0;
 client.on('reconnecting', () => {
+  const now = Date.now();
+  if (now - lastReconnectLogAt < 60000) return; // at most one warning per minute
+  lastReconnectLogAt = now;
   console.warn(`[redis] reconnecting (host: ${redisHost}); cache requests will bypass Redis`);
 });
 
 async function connectRedis() {
+  if (!redisEnabled) {
+    console.info('[redis] disabled (REDIS_URL not set); caching is off');
+    return client;
+  }
   if (!client.isOpen) {
     try {
       await client.connect();
@@ -61,4 +73,4 @@ async function connectRedis() {
   return client;
 }
 
-module.exports = { redisClient: client, connectRedis };
+module.exports = { redisClient: client, connectRedis, redisEnabled };
