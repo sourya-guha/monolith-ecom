@@ -361,6 +361,22 @@ export interface ImportCommitResult {
   results: { row: number; status: 'created' | 'updated' | 'skipped' | 'failed'; slug?: string; offerStatus?: string; message?: string; warning?: string; errors?: ImportRowError[] }[];
 }
 
+export interface AdminArticle {
+  _id: string;
+  title: string;
+  slug: string;
+  body?: string;
+  cover?: string;
+  excerpt?: string;
+  author?: { name?: string; bio?: string; credentials?: string };
+  reviewedBy?: string;
+  tags?: string[];
+  seo?: { title?: string; description?: string };
+  status: 'draft' | 'published';
+  publishedAt?: string;
+  updatedAt?: string;
+}
+
 const json = (body: unknown) => JSON.stringify(body);
 const raw = { rawResponse: true } as const;
 
@@ -386,6 +402,16 @@ export const adminApi = {
     apiRequest<{ store: AdminStore }>(`/admin/stores/${id}`, { method: 'PATCH', body: json(body), ...raw }),
   syncStores: () =>
     apiRequest<{ success: boolean; summary: Record<string, number> }>('/admin/stores/sync', { method: 'POST', ...raw }),
+
+  listArticles: (params: { page?: number; status?: string }) =>
+    apiRequest<Paged<AdminArticle>>(`/admin/articles${toSearchParams(params as Record<string, Primitive>)}`, raw),
+  getArticle: (id: string) =>
+    apiRequest<{ article: AdminArticle; claimWarnings: ClaimWarning[] }>(`/admin/articles/${id}`, raw),
+  createArticle: (body: Partial<AdminArticle>) =>
+    apiRequest<{ article: AdminArticle; claimWarnings: ClaimWarning[] }>('/admin/articles', { method: 'POST', body: json(body), ...raw }),
+  updateArticle: (id: string, body: Partial<AdminArticle>) =>
+    apiRequest<{ article: AdminArticle; claimWarnings: ClaimWarning[] }>(`/admin/articles/${id}`, { method: 'PATCH', body: json(body), ...raw }),
+  deleteArticle: (id: string) => apiRequest<{ success: boolean }>(`/admin/articles/${id}`, { method: 'DELETE', ...raw }),
 
   importPreview: (csv: string) =>
     apiRequest<ImportPreview>('/admin/import/preview', { method: 'POST', body: json({ csv }), ...raw }),

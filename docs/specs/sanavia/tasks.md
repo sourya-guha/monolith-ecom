@@ -189,7 +189,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T4.5 CSV import wizard (W5).**
   - **Do:** upload → preview table with row errors → commit → summary. Add `scripts/importCsv.js` as a command-line version.
   - **Verify:** a 20-row sample CSV imports with 0 errors.
-- [ ] **T4.6 Articles editor.**
+- [x] **T4.6 Articles editor.**
   - **Do:** a Markdown editor with preview, `[product:slug]` embeds, SEO fields, author and reviewer, and the claim-guard warning.
 - [ ] **T4.7 Dashboard.**
   - **Do:** KPI tiles (clicks, conversions, commission, EPC), a clicks/day chart, top products and stores.
