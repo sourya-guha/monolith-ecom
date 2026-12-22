@@ -211,7 +211,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - **Verify:** the back button restores filters.
 - [x] **T5.6 Product page** (`/p/[slug]`): all FR-5–FR-10 blocks, ISR + on-demand revalidation (the admin save calls `revalidatePath` through a protected Next route).
 - [x] **T5.7 Category landing** (`/c/[slug]`): intro, embedded finder, FAQ.
-- [ ] **T5.8 Compare + wishlist:** the `lib/storage.ts` hooks plus the pages.
+- [x] **T5.8 Compare + wishlist:** the `lib/storage.ts` hooks plus the pages.
 - [ ] **T5.9 Blog list + article page:** product embeds, author box, reviewed date, sources.
 - [ ] **T5.10 Static pages:** about, contact (reuse `ContactForm`), privacy, terms, disclosure, editorial-policy.
 - [ ] **T5.11 Phase 5 QA:**
