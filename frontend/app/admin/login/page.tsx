@@ -2,9 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import GoogleButton from '../components/GoogleButton';
-import Link from 'next/link';
-import { useAuth } from '../lib/auth-context';
+import { useAuth } from '../../lib/auth-context';
 import { LogIn } from 'lucide-react';
 
 const LoginPage = () => {
@@ -51,24 +49,7 @@ const LoginPage = () => {
             <p className="text-sm text-[#64748b] mt-2">Sign in to your account to continue</p>
           </div>
 
-          <div className="flex justify-center gap-2 mb-6 text-sm">
-            <span className="text-[#64748b]">Don&apos;t have an account?</span>
-            <Link href="/signin" className="text-[#c084fc] font-medium hover:underline">Sign up</Link>
-          </div>
-
           <form className="space-y-4" onSubmit={handleSubmit}>
-            <div className="w-full flex justify-center">
-              <GoogleButton />
-            </div>
-
-            <div className="relative flex items-center w-full py-4">
-              <div className="flex-grow border-t border-white/[0.06]" />
-              <span className="flex-shrink mx-4 text-[#64748b] text-xs font-medium uppercase tracking-wider">
-                or sign in with email
-              </span>
-              <div className="flex-grow border-t border-white/[0.06]" />
-            </div>
-
             <div>
               <label htmlFor="email" className="block text-xs font-medium text-[#94a3b8] mb-1.5">Email</label>
               <input

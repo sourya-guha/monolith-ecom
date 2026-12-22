@@ -136,7 +136,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setToken(null);
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    router.push('/login');
+    router.push('/admin/login');
   };
 
   const value: AuthContextType = {

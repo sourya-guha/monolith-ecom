@@ -28,20 +28,8 @@ export default function Navbar() {
       links.push({ href: '/products', label: 'Shop' });
     }
 
-    if (!user) {
-      links.push({ href: '/login', label: 'Log In' });
-      links.push({ href: '/signin', label: 'Sign Up' });
-    }
-
-    if (user?.role === 'user') {
-      links.push({ href: '/recommendations/cf', label: 'For You (CF)' });
-      links.push({ href: '/recommendations/cbf', label: 'More Like This (CBF)' });
-      links.push({ href: '/profile', label: 'Profile' });
-    }
-
     if (user?.role === 'admin') {
       links.push({ href: '/admin/dashboard', label: 'Admin' });
-      links.push({ href: '/profile', label: 'Profile' });
     }
 
     return links;

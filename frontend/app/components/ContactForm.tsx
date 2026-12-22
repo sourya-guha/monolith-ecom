@@ -1,8 +1,6 @@
 'use client';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
-import GoogleButton from "./GoogleButton";
-import Link from 'next/link';
 import { useAuth } from '../lib/auth-context';
 import { UserPlus } from 'lucide-react';
 
@@ -68,11 +66,6 @@ export default function ContactForm() {
         </div>
 
         <div className="flex items-center justify-between gap-4 mb-6">
-          <div className="flex items-center gap-2 text-sm">
-            <span className="text-[#64748b]">Have an account?</span>
-            <Link href="/login" className="text-[#c084fc] font-medium hover:underline">Login</Link>
-          </div>
-
           {step === 'register' && (
             <div className="flex items-center gap-2">
               <span className={`text-xs font-medium transition-colors ${accountType === 'user' ? 'text-white' : 'text-[#64748b]'}`}>
@@ -101,18 +94,6 @@ export default function ContactForm() {
         <form className="space-y-4" onSubmit={handleSubmit}>
           {step === 'register' && (
             <>
-              <div className="w-full flex justify-center">
-                <GoogleButton />
-              </div>
-
-              <div className="relative flex items-center w-full py-4">
-                <div className="flex-grow border-t border-white/[0.06]" />
-                <span className="flex-shrink mx-4 text-[#64748b] text-xs font-medium uppercase tracking-wider">
-                  or sign up with email
-                </span>
-                <div className="flex-grow border-t border-white/[0.06]" />
-              </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="firstname" className="block text-xs font-medium text-[#94a3b8] mb-1.5">First name</label>

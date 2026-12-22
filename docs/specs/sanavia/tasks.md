@@ -47,7 +47,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T1.3 Frontend: seller pages and chats.**
   - **Files:** delete `app/seller`, `app/chats` and `lib/socket-context*`. Remove `SocketProvider`. Uninstall `socket.io-client`.
   - **Verify:** build passes.
-- [ ] **T1.4 Frontend: recommendations, Kafka, customer auth pages.**
+- [x] **T1.4 Frontend: recommendations, Kafka, customer auth pages.**
   - **Files:** delete `app/recommendations`, `app/api/events`, `lib/kafka.ts`, `lib/tracking.ts` (if Kafka-only), `app/signin`, `app/profile`, `components/GoogleButton.tsx`. Move `app/login` to `app/admin/login`. Uninstall `kafkajs`.
   - **Verify:** build passes. `/admin/login` renders.
 - [ ] **T1.5 Frontend: slim the auth context down to admin only.**
