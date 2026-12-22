@@ -13,7 +13,7 @@ app.set('trust proxy', 1); // Render sits behind a proxy (rate limit + ipHash)
 
 const corsOptions = {
   origin: process.env.FRONTEND_URL || true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   credentials: true,
 };
 
