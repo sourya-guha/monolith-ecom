@@ -199,7 +199,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T5.1 Design tokens.**
   - **Do:** in `globals.css`, add the `@theme` colours and radii from design.md §6, switch to the light theme, and drop `data-theme="dark"` in `layout.tsx`. **Keep the Cuelinks meta.** Set the metadata title to "Sanavia: the healthy way to choose".
   - **Verify:** visual check.
-- [ ] **T5.2 Header, footer and logo.**
+- [x] **T5.2 Header, footer and logo.**
   - **Do:**
     - **Header:** logo, Finder, Categories menu, Guides, search, wishlist count and compare count.
     - **Footer:** category links, the legal pages, the affiliate disclosure and the medical disclaimer.

@@ -2,7 +2,7 @@ import './globals.css';
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { Footer } from "./components/Footer";
-import Navbar from "./components/Navbar";
+import Header from "./components/Header";
 import ToasterProvider from "./components/ToasterProvider";
 
 export const metadata: Metadata = {
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="bg-cream text-ink antialiased">
         <ToasterProvider>
-          <Navbar />
+          <Header />
           <main className="min-h-screen">{children}</main>
           <Footer />
         </ToasterProvider>
