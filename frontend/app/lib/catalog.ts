@@ -10,6 +10,8 @@ export interface CatalogCategory {
   slug: string;
   parentId?: string | null;
   intro?: string;
+  faq?: { q: string; a: string }[];
+  seo?: { title?: string; description?: string };
   specFields?: SpecField[];
   valueMetric?: { key: string | null; label?: string };
   goals?: string[];
@@ -120,4 +122,30 @@ export async function getProduct(slug: string): Promise<ProductPageData | null |
 export async function getPriceHistory(slug: string): Promise<PriceHistory | null> {
   const r = await getJson<PriceHistory>(`/public/products/${encodeURIComponent(slug)}/price-history`, { revalidate: 1800 });
   return r.ok && Array.isArray(r.data.points) ? r.data : null;
+}
+
+export interface ArticleItem {
+  _id: string;
+  title: string;
+  slug: string;
+  cover?: string;
+  excerpt?: string;
+  body?: string;
+  author?: { name?: string; bio?: string; credentials?: string };
+  reviewedBy?: string;
+  seo?: { title?: string; description?: string };
+  publishedAt?: string;
+  updatedAt?: string;
+}
+
+export async function getArticles(page: number): Promise<{ items: ArticleItem[]; page: number; totalPages: number } | null> {
+  const r = await getJson<{ items: ArticleItem[]; page: number; totalPages: number }>(`/public/articles?page=${page}`, { revalidate: 600 });
+  return r.ok && Array.isArray(r.data.items) ? r.data : null;
+}
+
+/** `null` = not found; `undefined` = API unreachable. */
+export async function getArticle(slug: string): Promise<{ article: ArticleItem; products: ProductCardData[] } | null | undefined> {
+  const r = await getJson<{ article: ArticleItem; products: ProductCardData[] }>(`/public/articles/${encodeURIComponent(slug)}`, { revalidate: 1800 });
+  if (r.ok) return r.data;
+  return r.status === 404 ? null : undefined;
 }
