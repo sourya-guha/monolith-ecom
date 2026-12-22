@@ -16,6 +16,10 @@ exports.schema = {
   categoryId: { type: 'objectId' },
   tags: { type: 'array', items: { type: 'string' }, max: 30 },
   seo: { type: 'object' },
+  sources: {
+    type: 'array', max: 20,
+    items: { type: 'object', shape: { title: { type: 'string', max: 300 }, url: { type: 'url', required: true } } },
+  },
   status: { type: 'enum', values: ['draft', 'published'] },
 };
 

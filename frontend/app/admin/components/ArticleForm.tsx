@@ -17,12 +17,12 @@ const slugPreview = (t: string) =>
 interface FormState {
   title: string; slug: string; excerpt: string; cover: string; body: string;
   authorName: string; authorBio: string; authorCredentials: string; reviewedBy: string;
-  tags: string[]; seoTitle: string; seoDescription: string; status: 'draft' | 'published';
+  tags: string[]; sources: { title: string; url: string }[]; seoTitle: string; seoDescription: string; status: 'draft' | 'published';
 }
 
 const EMPTY: FormState = {
   title: '', slug: '', excerpt: '', cover: '', body: '', authorName: '', authorBio: '', authorCredentials: '',
-  reviewedBy: '', tags: [], seoTitle: '', seoDescription: '', status: 'draft',
+  reviewedBy: '', tags: [], sources: [], seoTitle: '', seoDescription: '', status: 'draft',
 };
 
 export default function ArticleForm({ articleId }: { articleId?: string }) {
@@ -41,7 +41,7 @@ export default function ArticleForm({ articleId }: { articleId?: string }) {
     setForm({
       title: a.title, slug: a.slug, excerpt: a.excerpt || '', cover: a.cover || '', body: a.body || '',
       authorName: a.author?.name || '', authorBio: a.author?.bio || '', authorCredentials: a.author?.credentials || '',
-      reviewedBy: a.reviewedBy || '', tags: a.tags || [], seoTitle: a.seo?.title || '', seoDescription: a.seo?.description || '',
+      reviewedBy: a.reviewedBy || '', tags: a.tags || [], sources: (a.sources || []).map((s) => ({ title: s.title || '', url: s.url })), seoTitle: a.seo?.title || '', seoDescription: a.seo?.description || '',
       status: a.status,
     });
   }
@@ -63,6 +63,7 @@ export default function ArticleForm({ articleId }: { articleId?: string }) {
         title: form.title.trim(), excerpt: form.excerpt, cover: form.cover.trim(), body: form.body,
         author: { name: form.authorName, bio: form.authorBio, credentials: form.authorCredentials },
         reviewedBy: form.reviewedBy, tags: form.tags,
+        sources: form.sources.filter((s) => s.url.trim()).map((s) => ({ title: s.title.trim(), url: s.url.trim() })),
         seo: { title: form.seoTitle, description: form.seoDescription },
         status: form.status,
         ...(form.slug.trim() ? { slug: form.slug.trim() } : {}),
@@ -161,6 +162,21 @@ export default function ArticleForm({ articleId }: { articleId?: string }) {
               <input className={field} value={form.reviewedBy} onChange={(e) => set('reviewedBy', e.target.value)} />
             </label>
             <div className="col-span-2"><StringList label="Tags" values={form.tags} onChange={(v) => set('tags', v)} /></div>
+            <div className="col-span-2 space-y-2">
+              <div className="text-xs font-semibold">Sources (max 20)</div>
+              {form.sources.map((s, i) => (
+                <div key={i} className="flex gap-2">
+                  <input className={field} placeholder="Title" aria-label={`Source ${i + 1} title`} value={s.title}
+                    onChange={(e) => set('sources', form.sources.map((x, j) => j === i ? { ...x, title: e.target.value } : x))} />
+                  <input className={field} placeholder="https://…" aria-label={`Source ${i + 1} URL`} value={s.url}
+                    onChange={(e) => set('sources', form.sources.map((x, j) => j === i ? { ...x, url: e.target.value } : x))} />
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => set('sources', form.sources.filter((_, j) => j !== i))}>Remove</button>
+                </div>
+              ))}
+              {form.sources.length < 20 && (
+                <button type="button" className="btn btn-outline btn-xs" onClick={() => set('sources', [...form.sources, { title: '', url: '' }])}>Add source</button>
+              )}
+            </div>
             <label className="col-span-2 block text-xs font-semibold">SEO title
               <input className={field} value={form.seoTitle} onChange={(e) => set('seoTitle', e.target.value)} />
             </label>

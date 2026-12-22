@@ -77,6 +77,13 @@ test('articles CRUD and stores patch', async () => {
   assert.strictEqual((await request(app).get('/api/public/articles/guide')).status, 404);
   assert.strictEqual((await api('delete', `/articles/${id}`)).status, 200);
 
+  r = await api('post', '/articles', { title: 'Sourced', sources: [{ title: 'WHO', url: 'https://who.int/x' }] });
+  assert.strictEqual(r.status, 201);
+  assert.deepStrictEqual(r.body.article.sources, [{ title: 'WHO', url: 'https://who.int/x' }]);
+  assert.strictEqual((await api('post', '/articles', { title: 'Bad', sources: [{ title: 'x', url: 'javascript:alert(1)' }] })).status, 400);
+  assert.strictEqual((await api('post', '/articles', { title: 'Bad2', sources: [{ title: 'x', url: 'nope' }] })).status, 400);
+  assert.strictEqual((await api('post', '/articles', { title: 'Many', sources: Array.from({ length: 21 }, () => ({ url: 'https://a.com' })) })).status, 400);
+
   const s = await Store.create({ name: 'MB', slug: 'mb', domain: 'mb.com', cuelinks: { campaignId: 1, accessStatus: 'open' } });
   r = await api('patch', `/stores/${s._id}`, { active: false, logo: 'l.png', domain: 'evil.com' });
   assert.strictEqual(r.body.store.active, false);

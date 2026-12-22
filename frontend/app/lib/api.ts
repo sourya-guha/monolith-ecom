@@ -371,6 +371,7 @@ export interface AdminArticle {
   author?: { name?: string; bio?: string; credentials?: string };
   reviewedBy?: string;
   tags?: string[];
+  sources?: { title?: string; url: string }[];
   seo?: { title?: string; description?: string };
   status: 'draft' | 'published';
   publishedAt?: string;

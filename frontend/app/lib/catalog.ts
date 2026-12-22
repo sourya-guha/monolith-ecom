@@ -133,6 +133,7 @@ export interface ArticleItem {
   body?: string;
   author?: { name?: string; bio?: string; credentials?: string };
   reviewedBy?: string;
+  sources?: { title?: string; url: string }[];
   seo?: { title?: string; description?: string };
   publishedAt?: string;
   updatedAt?: string;

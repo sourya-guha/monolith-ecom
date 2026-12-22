@@ -224,7 +224,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - **Verify:** Google Rich Results Test passes on a product page.
 - [x] **T6.2 `generateMetadata`** for every route: Open Graph images, canonical URLs, the filter-page canonical rules.
 - [x] **T6.3 Sitemap and robots:** `app/sitemap.ts` (from `/sitemap-data`) and `app/robots.ts` (disallow `/admin` and `/go`).
-- [ ] **T6.4 Compliance pass:** the disclosure sits above every OfferTable, a disclaimer is on every product and article, and the claim guard is run over all seeded content.
+- [x] **T6.4 Compliance pass:** the disclosure sits above every OfferTable, a disclaimer is on every product and article, and the claim guard is run over all seeded content.
 
 ## Phase 7: Content and launch
 - [ ] **T7.1 Seed content:**

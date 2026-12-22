@@ -44,6 +44,16 @@ function check(rule, v, name) {
     }
     case 'object':
       if (v === null || typeof v !== 'object' || Array.isArray(v)) return [`${name} must be an object`];
+      if (rule.shape) {
+        const out = {};
+        for (const [k, r] of Object.entries(rule.shape)) {
+          if (v[k] === undefined || v[k] === null) { if (r.required) return [`${name}.${k} is required`]; continue; }
+          const [err, c] = check(r, v[k], `${name}.${k}`);
+          if (err) return [err];
+          out[k] = c;
+        }
+        return [null, out];
+      }
       if (rule.of) {
         const out = {};
         for (const [k, val] of Object.entries(v)) {

@@ -103,6 +103,19 @@ export default async function ArticlePage({ params }: { params: Params }) {
         </aside>
       )}
 
+      {a.sources && a.sources.length > 0 && (
+        <section aria-labelledby="sources-h" className="mt-8">
+          <h2 id="sources-h" className="font-heading text-xl font-semibold text-teal-deep">Sources</h2>
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">
+            {a.sources.map((s) => (
+              <li key={s.url}>
+                <a href={s.url} rel="nofollow noopener" target="_blank" className="text-teal-deep underline break-words">{s.title || s.url}</a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <div className="mt-6"><Disclaimer variant="general" /></div>
 
       {products.length > 0 && (

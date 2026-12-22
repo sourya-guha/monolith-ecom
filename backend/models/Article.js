@@ -11,6 +11,7 @@ const articleSchema = new mongoose.Schema({
   productIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
   categoryId: { type: mongoose.Schema.Types.ObjectId, ref: 'Category' },
   tags: [String],
+  sources: [{ _id: false, title: String, url: String }],
   seo: { title: String, description: String },
   status: { type: String, enum: ['draft', 'published'], default: 'draft' },
   publishedAt: Date,
