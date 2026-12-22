@@ -168,7 +168,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - **Verify:** the smoke test passes against local. **Stop for review.**
 
 ## Phase 4: Admin UI (manual link submission lives here)
-- [ ] **T4.1 Admin shell.**
+- [x] **T4.1 Admin shell.**
   - **Do:** `app/admin/layout.tsx` with the auth guard, sidebar (Dashboard, Quick Add Link, Products, Stores, Import, Articles) and logout.
   - **Verify:** redirects to `/admin/login` without a token.
 - [ ] **T4.2 Quick Add Link page** at **`/admin/links/new`**, with a `QuickAddLink` component:

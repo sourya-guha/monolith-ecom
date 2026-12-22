@@ -208,13 +208,144 @@ export const authApi = {
     }),
 };
 
+// ---- Admin types (shapes mirror backend/controllers/admin/*) ----
+export interface SpecField {
+  key: string;
+  label: string;
+  type: 'number' | 'bool' | 'enum' | 'text';
+  unit?: string;
+  enumValues?: string[];
+  filterable?: boolean;
+  compareBetter?: 'high' | 'low';
+}
+export interface ScoreConfig {
+  key: string;
+  label: string;
+  weight?: number;
+  source: 'manual' | 'computed';
+  specKey?: string;
+}
+export interface AdminCategory {
+  _id: string;
+  name: string;
+  slug: string;
+  parentId?: string | null;
+  specFields?: SpecField[];
+  scoreConfig?: ScoreConfig[];
+  valueMetric?: { key: string | null; label?: string };
+  goals?: string[];
+  active?: boolean;
+}
+export interface SupplementInfo {
+  servingSizeG?: number;
+  servingsPerPack?: number;
+  proteinPerServingG?: number;
+  fssaiLicense?: string;
+  labTested?: boolean;
+}
+export interface AdminProduct {
+  _id: string;
+  title: string;
+  slug: string;
+  brand?: string;
+  categoryId: string;
+  images?: string[];
+  summary?: string;
+  description?: string;
+  specs?: Record<string, string | number | boolean | null>;
+  goals?: string[];
+  tags?: string[];
+  scores?: Record<string, number>;
+  sanaviaScore?: number;
+  pros?: string[];
+  cons?: string[];
+  whoFor?: string;
+  supplement?: SupplementInfo;
+  certifications?: string[];
+  lowestPrice?: number;
+  offerCount?: number;
+  status: 'draft' | 'published';
+  updatedAt?: string;
+}
+export interface AdminStoreRef {
+  _id: string;
+  name: string;
+  slug: string;
+  logo?: string;
+}
+export interface AdminOffer {
+  _id: string;
+  productId: string;
+  storeId: AdminStoreRef | string;
+  storeUrl: string;
+  affiliateUrl?: string;
+  affiliated: boolean;
+  price: number;
+  mrp?: number;
+  inStock: boolean;
+  status: 'active' | 'inactive' | 'stale';
+  goUrl: string;
+}
+export interface ClaimWarning {
+  field: string;
+  words: string[];
+}
+export interface Paged<T> {
+  items: T[];
+  page: number;
+  total: number;
+  totalPages: number;
+}
+export interface LinkPreview {
+  normalisedUrl: string;
+  store: { id: string; name: string; slug: string; logo?: string; linkable: boolean; accessStatus: string } | null;
+  trackingUrl: string | null;
+  affiliated: boolean;
+  matchedProducts: { id: string; title: string; slug: string; brand?: string; image: string | null; status: string; overlap: number }[];
+  error?: string;
+}
+export interface OfferSavePayload {
+  url: string;
+  price: number;
+  mrp?: number | null;
+  inStock: boolean;
+  productId?: string;
+  product?: { title: string; brand?: string; categoryId: string; image?: string };
+  publish?: boolean;
+}
+export interface OfferSaveResult {
+  offer: AdminOffer;
+  created: boolean;
+  productCreated: boolean;
+  product: { id: string; slug: string; status: string; lowestPrice: number | null };
+  live: boolean;
+  warning?: string;
+}
+
+const json = (body: unknown) => JSON.stringify(body);
+const raw = { rawResponse: true } as const;
+
 export const adminApi = {
-  getProducts: () => apiRequest('/admin/products', { unwrapKey: 'products' }),
-  deleteProduct: (id: string) =>
-    apiRequest(`/admin/products/${id}`, {
-      method: 'DELETE',
-      rawResponse: true,
-    }),
+  // Legacy helper used by the old dashboard page; returns the product array.
+  getProducts: () => apiRequest('/admin/products', { unwrapKey: 'items' }),
+  deleteProduct: (id: string) => apiRequest(`/admin/products/${id}`, { method: 'DELETE', ...raw }),
+
+  listProducts: (params: { page?: number; limit?: number; q?: string; categoryId?: string; status?: string }) =>
+    apiRequest<Paged<AdminProduct>>(`/admin/products${toSearchParams(params as Record<string, Primitive>)}`, raw),
+  getProduct: (id: string) =>
+    apiRequest<{ product: AdminProduct; offers: AdminOffer[]; claimWarnings: ClaimWarning[] }>(`/admin/products/${id}`, raw),
+  createProduct: (body: Partial<AdminProduct>) =>
+    apiRequest<{ product: AdminProduct; claimWarnings: ClaimWarning[] }>('/admin/products', { method: 'POST', body: json(body), ...raw }),
+  updateProduct: (id: string, body: Partial<AdminProduct>) =>
+    apiRequest<{ product: AdminProduct; claimWarnings: ClaimWarning[] }>(`/admin/products/${id}`, { method: 'PATCH', body: json(body), ...raw }),
+
+  listCategories: () => apiRequest<{ items: AdminCategory[] }>('/admin/categories', raw),
+
+  previewLink: (url: string) =>
+    apiRequest<LinkPreview>('/admin/links/preview', { method: 'POST', body: json({ url }), ...raw }),
+  saveOffer: (body: OfferSavePayload) =>
+    apiRequest<OfferSaveResult>('/admin/offers', { method: 'POST', body: json(body), ...raw }),
+  deleteOffer: (id: string) => apiRequest<{ success: boolean }>(`/admin/offers/${id}`, { method: 'DELETE', ...raw }),
 };
 
 // Public product reads; the backend route is rebuilt in T3.4.
