@@ -5,7 +5,6 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const connectDB = require('./config/db');
 const { connectRedis, redisClient } = require('./config/redis');
-const { verifySmtpConnection } = require('./utils/email');
 const { logDependencyError } = require('./utils/dependency-logger');
 const mongoose = require('mongoose');
 
@@ -102,7 +101,6 @@ async function startServer() {
 
   const { startCronJobs } = require('./cron/scheduler');
   startCronJobs();
-  verifySmtpConnection();
 
   app.listen(port, () => console.log(`Server running on port ${port}`));
 }

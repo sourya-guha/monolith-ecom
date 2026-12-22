@@ -66,7 +66,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T1.7 Backend: Kafka and ML.**
   - **Files:** delete `config/kafka.js`, `ml/`, `models/UserFeed.js`, `UserProductAffinity.js`, `UserAnalytics.js`, `ProductAnalytics.js`. Remove ML jobs from `cron/scheduler.js` and the Kafka init from `server.js`. Uninstall `kafkajs` and `@tensorflow/tfjs`. Remove the `ml/models/*` entry from `nodemon.json`.
   - **Verify:** the server boots. `npm ls` shows no tfjs or kafkajs.
-- [ ] **T1.8 Backend: auth becomes admin only.**
+- [x] **T1.8 Backend: auth becomes admin only.**
   - **Files:** `controllers/auth.controller.js` (keep `login` only, and reject non-admins with 403), `routes/auth.routes.js`, `utils/otp.js` + `utils/email.js` (delete if unused), `models/User.js` (role enum `['admin']`).
   - **Do:** add `scripts/createAdmin.js` that reads `ADMIN_EMAIL` and an `ADMIN_PASSWORD` prompt or environment variable.
   - **Verify:** admin login returns a token. A non-admin gets 403.
