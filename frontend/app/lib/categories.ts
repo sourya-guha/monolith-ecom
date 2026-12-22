@@ -6,12 +6,13 @@ export interface NavCategory {
 }
 
 export const FALLBACK_CATEGORIES: NavCategory[] = [
-  { name: 'Protein powders', slug: 'protein-powder' },
-  { name: 'Supplements', slug: 'supplements' },
-  { name: 'BP monitors', slug: 'bp-monitors' },
-  { name: 'Pulse oximeters', slug: 'pulse-oximeters' },
-  { name: 'Glucometers', slug: 'glucometers' },
-  { name: 'Fitness trackers', slug: 'fitness-trackers' },
+  { name: 'Protein Powder', slug: 'protein' },
+  { name: 'Multivitamin', slug: 'multivitamin' },
+  { name: 'Omega-3 / Fish Oil', slug: 'omega-3' },
+  { name: 'BP Monitor', slug: 'bp-monitor' },
+  { name: 'Pulse Oximeter', slug: 'pulse-oximeter' },
+  { name: 'Glucometer', slug: 'glucometer' },
+  { name: 'Smartwatch', slug: 'smartwatch' },
 ];
 
 /** Server-side; never throws, so the build works without the API. */
