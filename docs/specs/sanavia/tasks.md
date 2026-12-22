@@ -50,7 +50,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T1.4 Frontend: recommendations, Kafka, customer auth pages.**
   - **Files:** delete `app/recommendations`, `app/api/events`, `lib/kafka.ts`, `lib/tracking.ts` (if Kafka-only), `app/signin`, `app/profile`, `components/GoogleButton.tsx`. Move `app/login` to `app/admin/login`. Uninstall `kafkajs`.
   - **Verify:** build passes. `/admin/login` renders.
-- [ ] **T1.5 Frontend: slim the auth context down to admin only.**
+- [x] **T1.5 Frontend: slim the auth context down to admin only.**
   - **Files:** `lib/auth-context.tsx`.
   - **Do:** keep `login`, `logout`, `user`, `token`. Remove `register` and `verifyOtp`. Wrap the provider **only** around `app/admin/layout.tsx`, not the whole site.
   - **Verify:** public pages render without the provider.

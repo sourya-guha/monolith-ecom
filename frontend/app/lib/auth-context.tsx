@@ -11,20 +11,13 @@ interface User {
   lastName: string;
   name: string;
   email: string;
-  role: 'user' | 'seller' | 'admin';
+  role: 'admin';
 }
 
 interface AuthContextType {
   user: User | null;
   token: string | null;
-  login: (email: string, password: string) => Promise<{ otpSent: boolean; message: string }>;
-  verifyOtp: (email: string, otp: string) => Promise<void>;
-  register: (userData: {
-    name: string;
-    email: string;
-    password: string;
-    role: 'user' | 'seller';
-  }) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   isLoading: boolean;
 }
@@ -75,61 +68,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       localStorage.setItem('token', newToken);
       localStorage.setItem('user', JSON.stringify(transformedUser));
 
-      const roleRoutes: Record<string, string> = {
-        user: '/',
-        seller: '/seller/dashboard',
-        admin: '/admin/dashboard',
-      };
-
-      router.push(roleRoutes[userData.role] || '/');
-      return { otpSent: false, message: 'Login successful' };
-    } catch (error) {
-      throw error;
-    }
-  };
-
-  const verifyOtp = async (email: string, otp: string) => {
-    try {
-      const { authApi } = await import('./api');
-      const response = await authApi.verifyOtp(email, otp);
-      const { token: newToken, user: userData } = response;
-      const transformedUser = normalizeUser(userData) as User;
-
-      setToken(newToken);
-      setUser(transformedUser);
-
-      localStorage.setItem('token', newToken);
-      localStorage.setItem('user', JSON.stringify(transformedUser));
-
-      const roleRoutes: Record<string, string> = {
-        user: '/',
-        seller: '/seller/dashboard',
-        admin: '/admin/dashboard',
-      };
-
-      router.push(roleRoutes[userData.role] || '/');
+      router.push('/admin/dashboard');
     } catch (error) {
       throw error;
     }
   };
 
   const router = useRouter();
-
-  const register = async (userData: {
-    name: string;
-    email: string;
-    password: string;
-    role: 'user' | 'seller';
-  }) => {
-    try {
-      const { authApi } = await import('./api');
-      // Register now returns a message (OTP sent), not a token
-      await authApi.register(userData);
-      // Don't log in yet — the user must verify OTP first
-    } catch (error) {
-      throw error;
-    }
-  };
 
   const logout = () => {
     setUser(null);
@@ -143,8 +88,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     user,
     token,
     login,
-    verifyOtp,
-    register,
     logout,
     isLoading,
   };

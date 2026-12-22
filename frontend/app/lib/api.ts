@@ -20,25 +20,12 @@ export interface AuthUser {
   _id?: string;
   name: string;
   email: string;
-  role: 'user' | 'seller' | 'admin';
+  role: 'admin';
 }
 
 export interface AuthPayload {
   token: string;
   user: AuthUser;
-}
-
-export interface ShippingAddress {
-  street: string;
-  city: string;
-  state: string;
-  pincode: string;
-}
-
-export interface OrderItemInput {
-  product: string;
-  quantity: number;
-  price: number;
 }
 
 export interface ProductListParams {
@@ -219,157 +206,23 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }),
-
-  verifyOtp: (email: string, otp: string) =>
-    apiRequest<AuthPayload>('/auth/verify-otp', {
-      method: 'POST',
-      body: JSON.stringify({ email, otp }),
-    }),
-
-  register: (userData: {
-    name: string;
-    email: string;
-    password: string;
-    role: 'user' | 'seller';
-  }) =>
-    apiRequest<AuthPayload>('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(userData),
-    }),
-};
-
-export const userApi = {
-  getProfile: () => apiRequest('/user/profile'),
-  updateProfile: (data: { firstName: string; lastName: string; email: string }) =>
-    apiRequest('/user/profile', {
-      method: 'PUT',
-      body: JSON.stringify({
-        name: `${data.firstName} ${data.lastName}`.trim(),
-        email: data.email,
-      }),
-      unwrapKey: 'user',
-    }),
-  getOrders: () => apiRequest('/user/orders'),
-  cancelOrder: (id: string) =>
-    apiRequest(`/user/orders/${id}/cancel`, {
-      method: 'PUT',
-    }),
-  getProducts: (params?: ProductListParams) =>
-    apiRequest<PaginatedProductsResponse>(`/user/products${toSearchParams(params as Record<string, Primitive>)}`, {
-      rawResponse: true,
-    }),
-  getProductCategories: () => apiRequest('/user/products/categories'),
-  getProduct: (id: string) => apiRequest(`/user/products/${id}`),
-  createOrder: (data: { items: OrderItemInput[]; shippingAddress: ShippingAddress }) =>
-    apiRequest('/user/orders', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
-  getCFRecommendations: () => apiRequest('/user/recommendations/cf'),
-  getCBFRecommendations: () => apiRequest('/user/recommendations/cbf'),
-};
-
-export const sellerApi = {
-  getProducts: () => apiRequest('/seller/products', { unwrapKey: 'products' }),
-  getProduct: (id: string) =>
-    apiRequest(`/seller/products/${id}`, {
-      unwrapKey: 'product',
-    }),
-  uploadImages: (formData: FormData) =>
-    apiRequest<{ images: string[] }>('/seller/upload', {
-      method: 'POST',
-      body: formData,
-    }),
-  createProduct: (data: unknown) =>
-    apiRequest('/seller/products', {
-      method: 'POST',
-      body: JSON.stringify(data),
-      unwrapKey: 'product',
-    }),
-  updateProduct: (id: string, data: unknown) =>
-    apiRequest(`/seller/products/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-      unwrapKey: 'product',
-    }),
-  deleteProduct: (id: string) =>
-    apiRequest(`/seller/products/${id}`, {
-      method: 'DELETE',
-      rawResponse: true,
-    }),
 };
 
 export const adminApi = {
-  getUsers: () => apiRequest('/admin/users', { unwrapKey: 'users' }),
-  getSellers: () => apiRequest('/admin/sellers', { unwrapKey: 'sellers' }),
-  updateUserRole: (id: string, role: string) =>
-    apiRequest(`/admin/users/${id}/role`, {
-      method: 'PUT',
-      body: JSON.stringify({ role }),
-      unwrapKey: 'user',
-    }),
-  deleteUser: (id: string) =>
-    apiRequest(`/admin/users/${id}`, {
-      method: 'DELETE',
-      rawResponse: true,
-    }),
   getProducts: () => apiRequest('/admin/products', { unwrapKey: 'products' }),
   deleteProduct: (id: string) =>
     apiRequest(`/admin/products/${id}`, {
       method: 'DELETE',
       rawResponse: true,
     }),
-  getOrders: () => apiRequest('/admin/orders', { unwrapKey: 'orders' }),
-  updateOrderStatus: (id: string, status: string) =>
-    apiRequest(`/admin/orders/${id}/status`, {
-      method: 'PUT',
-      body: JSON.stringify({ status }),
-      unwrapKey: 'order',
-    }),
 };
 
+// Public product reads; the backend route is rebuilt in T3.4.
 export const productApi = {
-  getAll: async (params?: ProductListParams) => userApi.getProducts(params),
-  getById: (id: string) => userApi.getProduct(id),
-  getProducts: (params?: ProductListParams) => userApi.getProducts(params),
-  search: async (query: string) => {
-    const response = (await userApi.getProducts()) as PaginatedProductsResponse<Record<string, unknown>>;
-    const products = response.data;
-    const normalizedQuery = query.trim().toLowerCase();
-
-    if (!normalizedQuery) return products;
-
-    return products.filter((product) => {
-      const name = String(product.name || '').toLowerCase();
-      const description = String(product.description || '').toLowerCase();
-      const category = String(product.category || '').toLowerCase();
-
-      return (
-        name.includes(normalizedQuery) ||
-        description.includes(normalizedQuery) ||
-        category.includes(normalizedQuery)
-      );
-    });
-  },
-  getCategories: async () => {
-    return userApi.getProductCategories();
-  },
-};
-
-export const checkoutApi = {
-  createOrder: userApi.createOrder,
-};
-
-export const chatApi = {
-  startForProduct: (productId: string) =>
-    apiRequest('/chat/start', {
-      method: 'POST',
-      body: JSON.stringify({ productId }),
-      unwrapKey: 'conversation',
+  getAll: (params?: ProductListParams) =>
+    apiRequest<PaginatedProductsResponse>(`/products${toSearchParams(params as Record<string, Primitive>)}`, {
+      rawResponse: true,
     }),
-  listConversations: () => apiRequest('/chat/conversations', { unwrapKey: 'conversations' }),
-  getMessages: (conversationId: string) =>
-    apiRequest(`/chat/conversations/${conversationId}/messages`, { unwrapKey: 'messages' }),
 };
 
 export { toSearchParams };

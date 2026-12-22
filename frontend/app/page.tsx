@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { productApi, type PaginatedProductsResponse } from './lib/api';
-import { useAuth } from './lib/auth-context';
 import { ArrowRight, Sparkles, Shield, Truck } from 'lucide-react';
 
 interface Product {
@@ -30,7 +29,6 @@ export default function HomePage() {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const { user } = useAuth();
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -113,7 +111,7 @@ export default function HomePage() {
             custom={3}
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
-            {user?.role !== 'seller' && (
+            {(
               <Link href="/products" className="btn-gradient text-base py-3.5 px-8">
                 Explore Shop
                 <ArrowRight size={18} />
@@ -266,7 +264,7 @@ export default function HomePage() {
             </div>
           )}
 
-          {user?.role !== 'seller' && (
+          {(
             <div className="text-center mt-10">
               <Link href="/products" className="btn-gradient py-3 px-8">
                 View All Products

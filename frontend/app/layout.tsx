@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { Footer } from "./components/Footer";
 import Navbar from "./components/Navbar";
-import { AuthProvider } from "./lib/auth-context";
 import ToasterProvider from "./components/ToasterProvider";
 
 export const metadata: Metadata = {
@@ -27,11 +26,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="bg-[#0a0a0f] text-[#f8fafc] antialiased">
         <ToasterProvider>
-          <AuthProvider>
-            <Navbar />
-            <main className="min-h-screen">{children}</main>
-            <Footer />
-          </AuthProvider>
+          <Navbar />
+          <main className="min-h-screen">{children}</main>
+          <Footer />
         </ToasterProvider>
       </body>
     </html>

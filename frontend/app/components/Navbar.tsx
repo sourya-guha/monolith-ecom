@@ -2,12 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, LogOut, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
-import { useAuth } from '../lib/auth-context';
 
 export default function Navbar() {
-  const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -20,20 +18,9 @@ export default function Navbar() {
   // Close mobile menu on route change via link click
   const closeMobile = () => setMobileOpen(false);
 
-  const navLinks = () => {
-    const links: { href: string; label: string; icon?: React.ReactNode }[] = [];
-
-    if (user?.role !== 'seller') {
-      links.push({ href: '/', label: 'Home' });
-      links.push({ href: '/products', label: 'Shop' });
-    }
-
-    if (user?.role === 'admin') {
-      links.push({ href: '/admin/dashboard', label: 'Admin' });
-    }
-
-    return links;
-  };
+  const navLinks = () => [
+    { href: '/', label: 'Home', icon: undefined as React.ReactNode },
+  ];
 
   return (
     <>
@@ -75,28 +62,6 @@ export default function Navbar() {
                 </Link>
               ))}
 
-              {user && (
-                <button
-                  onClick={logout}
-                  className="px-3.5 py-2 text-sm font-medium text-[#94a3b8] hover:text-[#f43f5e] transition-colors duration-200 rounded-lg hover:bg-red-500/[0.08] flex items-center gap-1.5"
-                >
-                  <LogOut size={15} />
-                  Logout
-                </button>
-              )}
-            </div>
-
-            {/* Desktop Right Actions */}
-            <div className="hidden lg:flex items-center gap-2">
-              {user && user.role !== 'seller' && (
-                <Link
-                  href="/products"
-                  className="p-2.5 rounded-xl text-[#94a3b8] hover:text-white hover:bg-white/[0.05] transition-all"
-                  aria-label="Search"
-                >
-                  <Search size={18} />
-                </Link>
-              )}
             </div>
 
             {/* Mobile Menu Button */}
@@ -157,29 +122,6 @@ export default function Navbar() {
                   </Link>
                 ))}
 
-                {user && user.role !== 'seller' && (
-                  <Link
-                    href="/products"
-                    onClick={closeMobile}
-                    className="flex items-center gap-3 px-4 py-3 text-[#94a3b8] hover:text-white hover:bg-white/[0.05] rounded-xl transition-all text-sm font-medium"
-                  >
-                    <Search size={15} />
-                    Search
-                  </Link>
-                )}
-
-                {user && (
-                  <>
-                    <div className="border-t border-white/[0.06] my-3" />
-                    <button
-                      onClick={() => { closeMobile(); logout(); }}
-                      className="flex items-center gap-3 px-4 py-3 text-[#f43f5e] hover:bg-red-500/[0.08] rounded-xl transition-all text-sm font-medium w-full text-left"
-                    >
-                      <LogOut size={15} />
-                      Logout
-                    </button>
-                  </>
-                )}
               </div>
             </motion.div>
           </>
