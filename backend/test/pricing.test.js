@@ -1,0 +1,57 @@
+const { test, before, after, beforeEach } = require('node:test');
+const assert = require('node:assert');
+const mongoose = require('mongoose');
+const db = require('./helpers/db');
+const Category = require('../models/Category');
+const Product = require('../models/Product');
+const Offer = require('../models/Offer');
+const PriceHistory = require('../models/PriceHistory');
+const { recomputeProduct, recordPriceChange } = require('../services/pricing');
+
+const oid = () => new mongoose.Types.ObjectId();
+before(db.setup);
+after(db.teardown);
+beforeEach(db.clear);
+
+async function fixture() {
+  const cat = await Category.create({ name: 'Protein', slug: 'protein', valueMetric: { key: 'pricePerGramProtein' } });
+  const p = await Product.create({
+    title: 'Whey', slug: 'whey', categoryId: cat._id,
+    supplement: { servingsPerPack: 30, proteinPerServingG: 24 },
+  });
+  const mk = (price, extra) => Offer.create({ productId: p._id, storeId: oid(), storeUrl: 'https://x.com', price, status: 'active', ...extra });
+  return { p, mk };
+}
+
+test('recomputeProduct ignores out-of-stock and inactive offers', async () => {
+  const { p, mk } = await fixture();
+  await mk(1500, {});
+  const cheap = await mk(1800 - 400, {}); // 1400, active in stock
+  await mk(900, { inStock: false });
+  await mk(800, { status: 'inactive' });
+  const r = await recomputeProduct(p._id);
+  assert.strictEqual(r.lowestPrice, 1400);
+  assert.strictEqual(String(r.lowestOfferId), String(cheap._id));
+  assert.strictEqual(r.offerCount, 2);
+  assert.strictEqual(r.valueMetric, Math.round((1400 / (30 * 24)) * 100) / 100);
+});
+
+test('recomputeProduct with no usable offers clears fields', async () => {
+  const { p, mk } = await fixture();
+  await mk(500, { inStock: false });
+  const r = await recomputeProduct(p._id);
+  assert.strictEqual(r.lowestPrice, null);
+  assert.strictEqual(r.offerCount, 0);
+  assert.strictEqual(r.valueMetric, null);
+  assert.strictEqual(await recomputeProduct(oid()), null);
+});
+
+test('recordPriceChange writes only on change', async () => {
+  const { mk } = await fixture();
+  const o = await mk(100, {});
+  assert.ok(await recordPriceChange(o, undefined)); // new offer
+  assert.strictEqual(await recordPriceChange(o, 100), null); // unchanged
+  o.price = 90;
+  assert.ok(await recordPriceChange(o, 100));
+  assert.strictEqual(await PriceHistory.countDocuments(), 2);
+});
