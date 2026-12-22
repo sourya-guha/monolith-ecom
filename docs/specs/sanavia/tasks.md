@@ -209,7 +209,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T5.4 Home page** (`/`): hero, GoalPicker, quick chips, budget chips, top-ranked carousel and latest guides.
 - [x] **T5.5 Finder** (`/products`): FilterBar built from specFields, URL-synced state, sort, facet counts, pagination and an empty state.
   - **Verify:** the back button restores filters.
-- [ ] **T5.6 Product page** (`/p/[slug]`): all FR-5–FR-10 blocks, ISR + on-demand revalidation (the admin save calls `revalidatePath` through a protected Next route).
+- [x] **T5.6 Product page** (`/p/[slug]`): all FR-5–FR-10 blocks, ISR + on-demand revalidation (the admin save calls `revalidatePath` through a protected Next route).
 - [ ] **T5.7 Category landing** (`/c/[slug]`): intro, embedded finder, FAQ.
 - [ ] **T5.8 Compare + wishlist:** the `lib/storage.ts` hooks plus the pages.
 - [ ] **T5.9 Blog list + article page:** product embeds, author box, reviewed date, sources.

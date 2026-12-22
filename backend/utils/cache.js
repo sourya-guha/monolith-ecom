@@ -1,4 +1,5 @@
 const { redisClient } = require('../config/redis');
+const { revalidateFrontend } = require('../services/revalidate');
 
 let cacheFallbackLogged = false;
 
@@ -84,6 +85,8 @@ const invalidateCatalog = async ({ slugs = [], offerIds = [] } = {}) => {
   for (const s of slugs.filter(Boolean)) tasks.push(clearCachePattern(`product:${s}*`));
   if (offerIds.length) tasks.push(redisDel(offerIds.map((id) => `offer:${id}`)));
   await Promise.all(tasks);
+  // Product pages are ISR; refresh the home page and every touched product page.
+  revalidateFrontend(['/', ...slugs.filter(Boolean).map((s) => `/p/${encodeURIComponent(s)}`)]);
 };
 
 async function redisDel(keys) {
