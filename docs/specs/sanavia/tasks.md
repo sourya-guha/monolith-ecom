@@ -73,7 +73,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T1.9 Backend: user routes.**
   - **Do:** delete `routes/user.routes.js` and `controllers/user.controller.js`, and remove the mount. The product-read parts are rebuilt in T3.4.
   - **Verify:** boots.
-- [ ] **T1.10 Clean env and deploy config.**
+- [x] **T1.10 Clean env and deploy config.**
   - **Files:** `backend/.env.example`, `render.yaml`. Remove the Kafka and SMTP variables, and add `CUELINKS_API_KEY`, `IP_HASH_SALT`, `ADMIN_EMAIL`. Delete the scratch files listed in CLAUDE.md, **except `backend/test.js`**: it's the user's interview-practice file, which stays untracked and is never deleted.
   - **Verify:** `grep -ri kafka backend frontend --exclude-dir=node_modules` is empty.
 - [ ] **T1.11 Phase 1 QA.** Boot both apps, open `/` and `/admin/login`, check the console has no errors. **Stop for review.**
