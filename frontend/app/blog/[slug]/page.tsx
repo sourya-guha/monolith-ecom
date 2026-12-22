@@ -31,7 +31,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: a.seo?.title || a.title,
     description: a.seo?.description || a.excerpt,
     alternates: { canonical: `/blog/${a.slug}` },
-    openGraph: { type: 'article', title: a.seo?.title || a.title, description: a.seo?.description || a.excerpt, publishedTime: a.publishedAt, modifiedTime: a.updatedAt, images: a.cover ? [a.cover] : undefined },
+    openGraph: { type: 'article', title: a.seo?.title || a.title, description: a.seo?.description || a.excerpt, publishedTime: a.publishedAt, modifiedTime: a.updatedAt, url: `/blog/${a.slug}`, ...(a.cover ? { images: [a.cover] } : {}) },
+    twitter: { card: 'summary_large_image', title: a.seo?.title || a.title, description: a.seo?.description || a.excerpt, ...(a.cover ? { images: [a.cover] } : {}) },
   };
 }
 

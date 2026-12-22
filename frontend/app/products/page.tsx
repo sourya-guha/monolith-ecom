@@ -18,14 +18,23 @@ async function describe(sp: SearchParams) {
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const { params, category, goal, heading } = await describe(searchParams);
+  // Canonical: a category-only view lives at /c/<slug>; category+goal keeps the finder URL.
   const canonicalParams: Record<string, string> = {};
   if (category) canonicalParams.category = category.slug;
   if (goal) canonicalParams.goal = goal.slug;
+  const canonical = category && !goal ? `/c/${category.slug}` : finderHref(canonicalParams);
+  // Index only category / goal / maxPrice views; anything else is noindex.
+  const INDEXABLE = new Set(['category', 'goal', 'maxPrice']);
+  const noindex = Object.keys(params).some((k) => !INDEXABLE.has(k));
+  const title = params.q ? `Search: ${params.q}` : `${heading} in India`;
+  const description = `Compare ${category ? category.name.toLowerCase() : 'health and wellbeing products'}${goal ? ` for ${goal.label.toLowerCase()}` : ''} by Sanavia Score, value and the lowest price across trusted Indian stores.`;
   return {
-    title: params.q ? `Search: ${params.q}` : `${heading} in India`,
-    description: `Compare ${category ? category.name.toLowerCase() : 'health and wellbeing products'}${goal ? ` for ${goal.label.toLowerCase()}` : ''} by Sanavia Score, value and the lowest price across trusted Indian stores.`,
-    alternates: { canonical: finderHref(canonicalParams) },
-    robots: params.q ? { index: false, follow: true } : undefined,
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: { type: 'website', title, description, url: canonical },
+    twitter: { card: 'summary_large_image', title, description },
+    robots: noindex ? { index: false, follow: true } : undefined,
   };
 }
 

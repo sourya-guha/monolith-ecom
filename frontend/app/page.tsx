@@ -11,7 +11,11 @@ import { ChipLink, ChipRow } from './components/Chips';
 import JsonLd from './components/JsonLd';
 import { organizationLd, websiteLd } from './lib/seo';
 
+import type { Metadata } from 'next';
+
 export const revalidate = 600;
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 interface ArticleCard {
   slug: string;

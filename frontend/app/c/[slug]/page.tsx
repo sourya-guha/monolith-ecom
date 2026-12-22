@@ -29,11 +29,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   const { category } = await loadCategory(slug);
   if (!category) return { title: 'Category' };
+  const title = category.seo?.title || `Best ${category.name} in India`;
+  const description = category.seo?.description
+    || `Compare ${category.name.toLowerCase()} by Sanavia Score, value and the lowest price across trusted Indian stores.`;
   return {
-    title: category.seo?.title || `Best ${category.name} in India`,
-    description: category.seo?.description
-      || `Compare ${category.name.toLowerCase()} by Sanavia Score, value and the lowest price across trusted Indian stores.`,
+    title,
+    description,
     alternates: { canonical: `/c/${category.slug}` },
+    openGraph: { type: 'website', title, description, url: `/c/${category.slug}` },
+    twitter: { card: 'summary_large_image', title, description },
   };
 }
 

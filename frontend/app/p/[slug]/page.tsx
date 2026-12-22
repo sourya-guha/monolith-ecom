@@ -45,7 +45,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: `${p.title}: price, specs & Sanavia Score`,
     description: p.summary || `Compare ${p.title}${p.brand ? ` by ${p.brand}` : ''}${price} across Indian stores, with its Sanavia Score, key specs, pros and cons.`,
     alternates: { canonical: `/p/${p.slug}` },
-    openGraph: p.images?.[0] ? { images: [p.images[0]] } : undefined,
+    openGraph: { type: 'website', title: p.title, description: p.summary || undefined, url: `/p/${p.slug}`, ...(p.images?.[0] ? { images: [p.images[0]] } : {}) },
+    twitter: { card: 'summary_large_image', title: p.title, ...(p.images?.[0] ? { images: [p.images[0]] } : {}) },
   };
 }
 
