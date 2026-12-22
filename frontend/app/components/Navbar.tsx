@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, LogOut, MessageCircle, Menu, X } from 'lucide-react';
+import { Search, LogOut, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '../lib/auth-context';
 
@@ -36,14 +36,6 @@ export default function Navbar() {
     if (user?.role === 'user') {
       links.push({ href: '/recommendations/cf', label: 'For You (CF)' });
       links.push({ href: '/recommendations/cbf', label: 'More Like This (CBF)' });
-      links.push({ href: '/chats', label: 'Chats', icon: <MessageCircle size={15} /> });
-      links.push({ href: '/profile', label: 'Profile' });
-    }
-
-    if (user?.role === 'seller') {
-      links.push({ href: '/seller/dashboard', label: 'Dashboard' });
-      links.push({ href: '/seller/products', label: 'Products' });
-      links.push({ href: '/seller/chats', label: 'Chats', icon: <MessageCircle size={15} /> });
       links.push({ href: '/profile', label: 'Profile' });
     }
 
@@ -71,7 +63,7 @@ export default function Navbar() {
           <div className="flex items-center justify-between h-16 lg:h-18">
             {/* Logo */}
             <Link
-              href={user?.role === 'seller' ? '/seller/dashboard' : '/'}
+              href="/"
               className="flex items-center gap-2 group"
             >
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#7c3aed] to-[#4f46e5] flex items-center justify-center shadow-lg shadow-purple-500/20">

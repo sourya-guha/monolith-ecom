@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { productApi, type PaginatedProductsResponse } from './lib/api';
@@ -32,13 +31,6 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const { user } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (user?.role === 'seller') {
-      router.replace('/seller/dashboard');
-    }
-  }, [user, router]);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -124,12 +116,6 @@ export default function HomePage() {
             {user?.role !== 'seller' && (
               <Link href="/products" className="btn-gradient text-base py-3.5 px-8">
                 Explore Shop
-                <ArrowRight size={18} />
-              </Link>
-            )}
-            {user?.role === 'seller' && (
-              <Link href="/seller/dashboard" className="btn-gradient text-base py-3.5 px-8">
-                Manage Store
                 <ArrowRight size={18} />
               </Link>
             )}

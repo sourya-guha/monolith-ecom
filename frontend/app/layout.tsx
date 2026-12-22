@@ -5,7 +5,6 @@ import { Footer } from "./components/Footer";
 import Navbar from "./components/Navbar";
 import { AuthProvider } from "./lib/auth-context";
 import ToasterProvider from "./components/ToasterProvider";
-import { SocketProvider } from "./lib/socket-context";
 
 export const metadata: Metadata = {
   title: 'PROJECT-X — Premium Marketplace',
@@ -29,11 +28,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="bg-[#0a0a0f] text-[#f8fafc] antialiased">
         <ToasterProvider>
           <AuthProvider>
-            <SocketProvider>
-              <Navbar />
-              <main className="min-h-screen">{children}</main>
-              <Footer />
-            </SocketProvider>
+            <Navbar />
+            <main className="min-h-screen">{children}</main>
+            <Footer />
           </AuthProvider>
         </ToasterProvider>
       </body>
