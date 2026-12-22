@@ -37,7 +37,7 @@ function normalise(t) {
     subId: pick(t, ['sub_id', 'subid', 'sub_id1', 'subId']) !== undefined ? String(pick(t, ['sub_id', 'subid', 'sub_id1', 'subId'])) : undefined,
     status: pick(t, ['status', 'transaction_status']),
     saleAmount: toNum(pick(t, ['sale_amount', 'order_amount', 'amount', 'order_value'])),
-    commission: toNum(pick(t, ['commission', 'publisher_commission', 'payout', 'user_commission'])),
+    commission: toNum(pick(t, ['user_commission', 'commission', 'publisher_commission'])),
     currency: pick(t, ['currency']) || 'INR',
     transactionDate: toDate(pick(t, ['transaction_date', 'created_at', 'date', 'order_date'])),
   };
