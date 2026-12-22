@@ -163,7 +163,7 @@ Retries 429/5xx with exponential backoff (3 tries). Times out after 8 s. Never l
 3. If the offer isn't `active`, or the store isn't linkable → 302 to `/p/<productSlug>?unavailable=1`.
 4. `isBot(ua)`? → skip logging and go to step 6.
 5. Insert a `Click` (fire-and-forget, never awaited in the response path). `subId = click._id`.
-6. Build the target: `affiliateUrl` + subId param (format confirmed in T3.2; fallback: call `convertLink(storeUrl,{subid})`).
+6. Build the target: `affiliateUrl` with `subid=<click._id>` set via `URLSearchParams.set` (replaces any existing `subid`). Confirmed in T3.2: `links/convert` with and without `subid` returns the same `https://linksredirect.com/?cid=…&source=api&url=…`; the only difference is a plain `subid` query param, so no per-click API call is needed. Bots get `affiliateUrl` unchanged (no subid). No `affiliateUrl` stored → redirect to `storeUrl` (untracked) and log a warning; no Cuelinks call in the redirect path.
 7. `res.set('Cache-Control','no-store')`, `res.redirect(302, target)`.
 - Rate limit: 30 requests/min per IP on `/go`.
 

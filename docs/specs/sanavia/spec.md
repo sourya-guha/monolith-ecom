@@ -179,4 +179,5 @@ These are `open` campaigns, so you can link to them today. Status changes, so re
 ## 9. Open questions
 - Q1: Domain: `sanavia.in` or `.com`? It must match the site registered on Cuelinks.
 - Q2: Do the Cuelinks tracking URLs accept a per-click `subid` appended to the stored URL, or must we call `links/convert` for each click? (Checked in task T3.2.)
+  - **Answered (T3.2, 2026-12-22):** yes. The tracking URL is `https://linksredirect.com/?cid=<publisher>&source=api&url=<encoded store URL>`; converting with `subid` only adds `&subid=<value>`, everything else is identical. `/go` sets `subid` on the stored `affiliateUrl` itself; no per-click `links/convert` call.
 - Q3: Who is the named author or reviewer for health guides (E-E-A-T)?

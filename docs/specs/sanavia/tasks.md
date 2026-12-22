@@ -121,7 +121,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T3.1 Campaign sync job (W3).**
   - **Files:** `cron/jobs/syncCampaigns.js`, scheduler entry (03:00 IST), Redis lock, and `POST /api/admin/stores/sync`. Reuse the paging from `scripts/cuelinks-campaigns.js`.
   - **Verify:** after a run, the Store count is about 645, and open health stores (e.g. muscleblaze.com) have `accessStatus='open'`.
-- [ ] **T3.2 Check how subId gets attached.**
+- [x] **T3.2 Check how subId gets attached.**
   - **Do:**
     1. Call `convertLink` for one MuscleBlaze product with `subid: 'test123'` and without it.
     2. Compare the two `tracking_url`s and work out whether the subid is a URL parameter we can append ourselves.
