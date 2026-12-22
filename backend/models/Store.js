@@ -10,7 +10,7 @@ const storeSchema = new mongoose.Schema({
     accessStatus: { type: String, default: 'unknown' }, // open|approved|pending|rejected|missing|...
     payout: Number,
     payoutType: String,
-    cookieDuration: Number,
+    cookieDuration: Number, // hours
     epc7d: Number,
     epc90d: Number,
     deeplinkAllowed: Boolean,

@@ -118,7 +118,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T2.13 Phase 2 QA.** `node --test` passes, seed runs. **Stop for review.**
 
 ## Phase 3: Affiliate core (Cuelinks)
-- [ ] **T3.1 Campaign sync job (W3).**
+- [x] **T3.1 Campaign sync job (W3).**
   - **Files:** `cron/jobs/syncCampaigns.js`, scheduler entry (03:00 IST), Redis lock, and `POST /api/admin/stores/sync`. Reuse the paging from `scripts/cuelinks-campaigns.js`.
   - **Verify:** after a run, the Store count is about 645, and open health stores (e.g. muscleblaze.com) have `accessStatus='open'`.
 - [ ] **T3.2 Check how subId gets attached.**

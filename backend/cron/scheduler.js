@@ -1,6 +1,20 @@
-// Scheduled jobs (price refresh, campaign sync) are added in Phase 2/3.
+const cron = require('node-cron');
+const { syncCampaigns } = require('./jobs/syncCampaigns');
+
+const TZ = 'Asia/Kolkata';
+
+const run = (name, fn) => async () => {
+  try {
+    const r = await fn();
+    if (r && r.ran === false) console.info(`[Cron] ${name} skipped: lock held elsewhere`);
+  } catch (e) {
+    console.error(`[Cron] ${name} failed:`, e.message);
+  }
+};
+
 const startCronJobs = () => {
-  console.log('[Cron] Scheduler initialized (no jobs registered yet).');
+  cron.schedule('0 3 * * *', run('syncCampaigns', syncCampaigns), { timezone: TZ, name: 'syncCampaigns' });
+  console.log('[Cron] Scheduler initialized: syncCampaigns 03:00 IST.');
 };
 
 module.exports = { startCronJobs };
