@@ -112,7 +112,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [ ] **T2.11 `services/scoring.js`.**
   - **Do:** percentile helper, computed sub-scores, value score, `sanaviaScore`.
   - **Verify:** unit test on a 5-product fixture.
-- [ ] **T2.12 `services/claimGuard.js`.** Returns the flagged words. **Verify:** unit test.
+- [x] **T2.12 `services/claimGuard.js`.** Returns the flagged words. **Verify:** unit test.
 
   *(T2.7–T2.12 can run in parallel once the models exist.)*
 - [ ] **T2.13 Phase 2 QA.** `node --test` passes, seed runs. **Stop for review.**
