@@ -127,7 +127,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
     2. Compare the two `tracking_url`s and work out whether the subid is a URL parameter we can append ourselves.
     3. Write the result into design.md W1 step 6 and spec Q2.
   - **Verify:** the decision is documented.
-- [ ] **T3.3 `/go/:offerId` (W1).**
+- [x] **T3.3 `/go/:offerId` (W1).**
   - **Files:** `routes/go.routes.js`, `controllers/go.controller.js`, `services/botFilter.js`, rate limit, Redis cache.
   - **Verify:**
     - `curl -I /go/<id>` → 302 with a Cuelinks or store `Location`.

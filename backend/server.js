@@ -37,6 +37,9 @@ app.get('/health', (req, res) => {
   });
 });
 
+// Click-out (W1). Not under /api: own 30/min limiter, no Mongo-readiness gate.
+app.use('/go', require('./routes/go.routes'));
+
 app.use('/api', (req, res, next) => {
   if (mongoose.connection.readyState === 1) return next();
   console.error(JSON.stringify({
@@ -104,7 +107,11 @@ async function startServer() {
   app.listen(port, () => console.log(`Server running on port ${port}`));
 }
 
-startServer().catch((error) => {
-  logDependencyError('application', 'startup', error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  startServer().catch((error) => {
+    logDependencyError('application', 'startup', error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = app;

@@ -180,7 +180,7 @@ Retries 429/5xx with exponential backoff (3 tries). Times out after 8 s. Never l
    5. upsert Offer {productId, storeId}; status = affiliated ? 'active' : 'inactive'
    6. if price changed → PriceHistory row
    7. recomputeProduct(productId)  (lowestPrice, valueMetric, offerCount)
-   8. invalidate Redis keys product:<slug>, listings:*
+   8. invalidate Redis keys product:<slug>, listings:*, offer:<offerId> (/go cache)
 ◀─ toast "Saved – live on /p/<slug>" + [Add another link for this product]
 ```
 The same component is embedded in the Product editor's **Offers** tab, with the product already set.
