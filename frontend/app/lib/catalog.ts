@@ -1,0 +1,123 @@
+// Server-side reads of the public catalog API. Every helper returns a fallback
+// instead of throwing, so `next build` works without the backend running.
+import { apiBase } from './links';
+import type { SpecField } from './api';
+import type { OfferData, ProductCardData, StoreRef } from './types';
+
+export interface CatalogCategory {
+  _id: string;
+  name: string;
+  slug: string;
+  parentId?: string | null;
+  intro?: string;
+  specFields?: SpecField[];
+  valueMetric?: { key: string | null; label?: string };
+  goals?: string[];
+  children?: CatalogCategory[];
+}
+
+export interface ProductList {
+  items: ProductCardData[];
+  page: number;
+  total: number;
+  totalPages: number;
+  facets: { brands: { name: string; count: number }[]; priceRange: { min: number | null; max: number | null } };
+}
+
+export interface ProductDetail {
+  _id: string;
+  title: string;
+  slug: string;
+  brand?: string;
+  images?: string[];
+  summary?: string;
+  description?: string;
+  specs?: Record<string, string | number | boolean | null>;
+  goals?: string[];
+  scores?: Record<string, number>;
+  sanaviaScore?: number | null;
+  pros?: string[];
+  cons?: string[];
+  whoFor?: string;
+  supplement?: {
+    servingSizeG?: number;
+    servingsPerPack?: number;
+    proteinPerServingG?: number;
+    fssaiLicense?: string;
+    labTested?: boolean;
+  };
+  certifications?: string[];
+  lowestPrice?: number | null;
+  offerCount?: number;
+  valueMetric?: number | null;
+  updatedAt?: string;
+  category: {
+    name: string;
+    slug: string;
+    specFields?: SpecField[];
+    scoreConfig?: { key: string; label: string }[];
+    valueMetric?: { key: string | null; label?: string };
+  } | null;
+}
+
+export interface ProductPageData { product: ProductDetail; offers: OfferData[]; similar: ProductCardData[] }
+
+export interface PriceHistory {
+  points: { offerId: string; price: number; at: string }[];
+  min: number | null;
+  max: number | null;
+  avg: number | null;
+  current: number | null;
+}
+
+export const EMPTY_LIST: ProductList = {
+  items: [], page: 1, total: 0, totalPages: 0, facets: { brands: [], priceRange: { min: null, max: null } },
+};
+
+type FetchOpts = { revalidate?: number; tags?: string[] } | 'no-store';
+
+async function getJson<T>(path: string, opts: FetchOpts = { revalidate: 600 }): Promise<{ ok: true; data: T } | { ok: false; status: number }> {
+  try {
+    const res = await fetch(`${apiBase}${path}`, {
+      ...(opts === 'no-store' ? { cache: 'no-store' as const } : { next: opts }),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return { ok: false, status: res.status };
+    return { ok: true, data: (await res.json()) as T };
+  } catch {
+    return { ok: false, status: 0 };
+  }
+}
+
+/** Flat list of active categories (parents first, then their children). */
+export async function getCategories(): Promise<CatalogCategory[]> {
+  const r = await getJson<{ items: CatalogCategory[] }>('/public/categories');
+  if (!r.ok || !Array.isArray(r.data.items)) return [];
+  const flat: CatalogCategory[] = [];
+  const walk = (list: CatalogCategory[]) => list.forEach((c) => { flat.push(c); if (c.children?.length) walk(c.children); });
+  walk(r.data.items);
+  return flat;
+}
+
+export async function getStores(): Promise<StoreRef[]> {
+  const r = await getJson<{ items: StoreRef[] }>('/public/stores');
+  return r.ok && Array.isArray(r.data.items) ? r.data.items : [];
+}
+
+export async function getProducts(query: string): Promise<{ list: ProductList; failed: boolean }> {
+  const r = await getJson<ProductList>(`/public/products${query ? `?${query}` : ''}`, 'no-store');
+  if (!r.ok) return { list: EMPTY_LIST, failed: true };
+  return { list: { ...EMPTY_LIST, ...r.data, facets: { ...EMPTY_LIST.facets, ...r.data.facets } }, failed: false };
+}
+
+/** `null` = not found (404); `undefined` = API unreachable. */
+export async function getProduct(slug: string): Promise<ProductPageData | null | undefined> {
+  const r = await getJson<ProductPageData>(`/public/products/${encodeURIComponent(slug)}`, { revalidate: 1800 });
+  if (r.ok) return r.data;
+  return r.status === 404 ? null : undefined;
+}
+
+export async function getPriceHistory(slug: string): Promise<PriceHistory | null> {
+  const r = await getJson<PriceHistory>(`/public/products/${encodeURIComponent(slug)}/price-history`, { revalidate: 1800 });
+  return r.ok && Array.isArray(r.data.points) ? r.data : null;
+}

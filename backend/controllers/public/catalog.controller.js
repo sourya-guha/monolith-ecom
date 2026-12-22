@@ -43,6 +43,18 @@ exports.categories = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
+// ---- Stores (finder store filter): stores with at least one active offer ----
+exports.stores = async (req, res, next) => {
+  try {
+    const data = await cached('listing:stores', 300, async () => {
+      const ids = await Offer.find({ status: 'active' }).distinct('storeId');
+      const items = await Store.find({ _id: { $in: ids }, active: { $ne: false } }).select('name slug logo').sort({ name: 1 }).lean();
+      return { items: items.map((s) => ({ name: s.name, slug: s.slug, logo: s.logo || null })) };
+    });
+    res.json(data);
+  } catch (err) { next(err); }
+};
+
 // ---- Listing ----
 async function categoryIds(slug) {
   const cat = await Category.findOne({ slug: String(slug).toLowerCase(), active: true }).lean();
@@ -51,9 +63,15 @@ async function categoryIds(slug) {
   return [cat._id, ...kids];
 }
 
+// `min:x`, `max:y` or both (`min:x,max:y`) for number specs; otherwise an exact value.
 function specCondition(raw) {
-  const m = /^(min|max):(-?\d+(\.\d+)?)$/.exec(raw);
-  if (m) return { [m[1] === 'min' ? '$gte' : '$lte']: Number(m[2]) };
+  const range = {};
+  for (const part of String(raw).split(',')) {
+    const m = /^(min|max):(-?\d+(\.\d+)?)$/.exec(part.trim());
+    if (!m) { Object.keys(range).forEach((k) => delete range[k]); break; }
+    range[m[1] === 'min' ? '$gte' : '$lte'] = Number(m[2]);
+  }
+  if (Object.keys(range).length) return range;
   if (raw === 'true' || raw === 'false') return { $in: [raw === 'true', raw] };
   const n = num(raw);
   return n !== undefined ? { $in: [n, raw] } : raw;

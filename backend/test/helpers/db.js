@@ -4,7 +4,8 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 let mongod;
 
 async function setup() {
-  mongod = await MongoMemoryServer.create();
+  // Slow Windows machines can take >10 s (the default) to start mongod.
+  mongod = await MongoMemoryServer.create({ instance: { launchTimeout: 60000 } });
   await mongoose.connect(mongod.getUri());
 }
 

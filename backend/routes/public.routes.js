@@ -2,6 +2,7 @@ const router = require('express').Router();
 const c = require('../controllers/public/catalog.controller');
 
 router.get('/categories', c.categories);
+router.get('/stores', c.stores);
 router.get('/products', c.products);
 router.get('/products/:slug', c.product);
 router.get('/products/:slug/price-history', c.priceHistory);

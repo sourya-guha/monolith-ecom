@@ -57,6 +57,12 @@ test('list: only published, filters combine, sort, facets', async () => {
   r = await request(app).get('/api/public/products?category=protein&maxPrice=2500&spec.proteinPerServingG=min:20&sort=price_asc');
   assert.deepStrictEqual(r.body.items.map((i) => i.slug), ['whey-a', 'whey-c']);
 
+  r = await request(app).get('/api/public/products?spec.proteinPerServingG=min:20,max:26');
+  assert.deepStrictEqual(r.body.items.map((i) => i.slug), ['whey-a']);
+
+  r = await request(app).get('/api/public/stores');
+  assert.deepStrictEqual(r.body.items.map((i) => i.slug), ['hk', 'mb']);
+
   r = await request(app).get('/api/public/products?store=mb&brand=Alpha');
   assert.deepStrictEqual(r.body.items.map((i) => i.slug), ['whey-a']);
 
