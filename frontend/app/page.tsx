@@ -122,14 +122,9 @@ export default function HomePage() {
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
             {user?.role !== 'seller' && (
-              <Link href="/shop" className="btn-gradient text-base py-3.5 px-8">
+              <Link href="/products" className="btn-gradient text-base py-3.5 px-8">
                 Explore Shop
                 <ArrowRight size={18} />
-              </Link>
-            )}
-            {!user && (
-              <Link href="/signin" className="btn-outline-glass text-base py-3.5 px-8">
-                Create Account
               </Link>
             )}
             {user?.role === 'seller' && (
@@ -193,7 +188,7 @@ export default function HomePage() {
                 variants={fadeUp}
                 custom={i}
               >
-                <Link href={`/shop?category=${cat.name.toLowerCase()}`}>
+                <Link href={`/products?category=${cat.name.toLowerCase()}`}>
                   <div className={`glass-card glass-card-hover text-center p-5 sm:p-6 bg-gradient-to-br ${cat.gradient}`}>
                     <div className="text-3xl sm:text-4xl mb-3">{cat.icon}</div>
                     <h3 className="text-xs sm:text-sm font-semibold text-white">{cat.name}</h3>
@@ -251,16 +246,7 @@ export default function HomePage() {
                   viewport={{ once: true }}
                   variants={fadeUp}
                   custom={i}
-                  className="glass-card glass-card-hover overflow-hidden cursor-pointer group"
-                  role="link"
-                  tabIndex={0}
-                  onClick={() => router.push(user ? `/shop/${product._id}` : '/login')}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      router.push(user ? `/shop/${product._id}` : '/login');
-                    }
-                  }}
+                  className="glass-card glass-card-hover overflow-hidden group"
                 >
                   <div className="relative h-52 img-zoom">
                     {product.images && product.images.length > 0 ? (
@@ -296,7 +282,7 @@ export default function HomePage() {
 
           {user?.role !== 'seller' && (
             <div className="text-center mt-10">
-              <Link href="/shop" className="btn-gradient py-3 px-8">
+              <Link href="/products" className="btn-gradient py-3 px-8">
                 View All Products
                 <ArrowRight size={18} />
               </Link>

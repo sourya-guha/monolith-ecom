@@ -41,7 +41,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T1.1 Inventory references.** *(done: extra hits are `app/admin/{orders,users}`, `app/shop`, `app/actions/events.ts`, `seed-products.mjs`, `scripts/seedDummyData.js`, `types/socket.d.ts`, `controllers/admin.controller.js`; assigned to T1.2, T1.4, T1.6, T1.7)*
   - **Do:** grep for `Order`, `cart`, `checkout`, `seller`, `Chat`, `socket`, `kafka`, `recommend`, `UserFeed`, `Affinity` across `backend/` and `frontend/`. Write the list into the PR description or a scratch note.
   - **Verify:** every hit is mapped to a task below.
-- [ ] **T1.2 Frontend: cart, checkout, orders.**
+- [x] **T1.2 Frontend: cart, checkout, orders.**
   - **Files:** delete `app/cart`, `app/checkout`, `app/orders`, `app/shop`, `app/admin/orders`, `app/admin/users` and `app/lib/cart*`. Remove `CartProvider` from `app/layout.tsx`, and the cart icon and badge from `Navbar`.
   - **Verify:** build passes. No `useCart` imports remain.
 - [ ] **T1.3 Frontend: seller pages and chats.**

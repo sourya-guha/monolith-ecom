@@ -65,7 +65,6 @@ export default function AdminProducts() {
                       <div className="col-span-1"><span className={`text-sm font-medium ${p?.stock > 10 ? 'text-emerald-400' : p?.stock > 0 ? 'text-amber-400' : 'text-[#fb7185]'}`}>{p?.stock}</span></div>
                       <div className="col-span-2"><span className="text-[10px] font-bold text-[#c084fc] uppercase tracking-widest">{p?.category}</span></div>
                       <div className="col-span-2 flex gap-2">
-                        <a href={`/shop/${p._id}`} target="_blank" rel="noopener noreferrer" className="btn-gradient py-1.5 px-3 text-xs"><Eye size={12} /> View</a>
                         <button onClick={() => handleDeleteProduct(p._id)} disabled={deletingProduct === p._id} className="btn-gradient-secondary py-1.5 px-3 text-xs disabled:opacity-50"><Trash2 size={12} /> {deletingProduct === p._id ? '...' : 'Delete'}</button>
                       </div>
                     </div>
@@ -91,7 +90,6 @@ export default function AdminProducts() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <a href={`/shop/${p._id}`} target="_blank" rel="noopener noreferrer" className="btn-gradient py-1.5 px-4 text-xs flex-1"><Eye size={12} /> View</a>
                     <button onClick={() => handleDeleteProduct(p._id)} disabled={deletingProduct === p._id} className="btn-gradient-secondary py-1.5 px-4 text-xs flex-1 disabled:opacity-50"><Trash2 size={12} /> {deletingProduct === p._id ? '...' : 'Delete'}</button>
                   </div>
                 </motion.div>

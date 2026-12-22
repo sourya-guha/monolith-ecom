@@ -2,14 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingBag, Search, LogOut, MessageCircle, Menu, X } from 'lucide-react';
+import { Search, LogOut, MessageCircle, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '../lib/auth-context';
-import { useCart } from '../lib/cart';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
-  const { itemCount } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -27,7 +25,7 @@ export default function Navbar() {
 
     if (user?.role !== 'seller') {
       links.push({ href: '/', label: 'Home' });
-      links.push({ href: '/shop', label: 'Shop' });
+      links.push({ href: '/products', label: 'Shop' });
     }
 
     if (!user) {
@@ -36,7 +34,6 @@ export default function Navbar() {
     }
 
     if (user?.role === 'user') {
-      links.push({ href: '/orders', label: 'My Orders' });
       links.push({ href: '/recommendations/cf', label: 'For You (CF)' });
       links.push({ href: '/recommendations/cbf', label: 'More Like This (CBF)' });
       links.push({ href: '/chats', label: 'Chats', icon: <MessageCircle size={15} /> });
@@ -52,7 +49,6 @@ export default function Navbar() {
 
     if (user?.role === 'admin') {
       links.push({ href: '/admin/dashboard', label: 'Admin' });
-      links.push({ href: '/admin/users', label: 'Users' });
       links.push({ href: '/profile', label: 'Profile' });
     }
 
@@ -113,53 +109,18 @@ export default function Navbar() {
             {/* Desktop Right Actions */}
             <div className="hidden lg:flex items-center gap-2">
               {user && user.role !== 'seller' && (
-                <>
-                  <Link
-                    href="/shop"
-                    className="p-2.5 rounded-xl text-[#94a3b8] hover:text-white hover:bg-white/[0.05] transition-all"
-                    aria-label="Search"
-                  >
-                    <Search size={18} />
-                  </Link>
-
-                  <Link
-                    href="/cart"
-                    className="relative p-2.5 rounded-xl text-[#94a3b8] hover:text-white hover:bg-white/[0.05] transition-all"
-                    aria-label="Cart"
-                  >
-                    <ShoppingBag size={18} />
-                    {itemCount > 0 && (
-                      <motion.span
-                        key={itemCount}
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        className="absolute -top-0.5 -right-0.5 bg-gradient-to-r from-[#f43f5e] to-[#ec4899] text-white text-[10px] font-bold rounded-full h-[18px] min-w-[18px] flex items-center justify-center px-1 shadow-lg shadow-pink-500/30"
-                      >
-                        {itemCount}
-                      </motion.span>
-                    )}
-                  </Link>
-                </>
+                <Link
+                  href="/products"
+                  className="p-2.5 rounded-xl text-[#94a3b8] hover:text-white hover:bg-white/[0.05] transition-all"
+                  aria-label="Search"
+                >
+                  <Search size={18} />
+                </Link>
               )}
             </div>
 
-            {/* Mobile Menu Button + Cart */}
+            {/* Mobile Menu Button */}
             <div className="flex lg:hidden items-center gap-2">
-              {user && user.role !== 'seller' && (
-                <Link
-                  href="/cart"
-                  className="relative p-2 rounded-lg text-[#94a3b8] hover:text-white transition-colors"
-                  aria-label="Cart"
-                >
-                  <ShoppingBag size={20} />
-                  {itemCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 bg-gradient-to-r from-[#f43f5e] to-[#ec4899] text-white text-[10px] font-bold rounded-full h-[18px] min-w-[18px] flex items-center justify-center px-1">
-                      {itemCount}
-                    </span>
-                  )}
-                </Link>
-              )}
-
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
                 className="p-2 rounded-lg text-[#94a3b8] hover:text-white hover:bg-white/[0.05] transition-all"
@@ -218,7 +179,7 @@ export default function Navbar() {
 
                 {user && user.role !== 'seller' && (
                   <Link
-                    href="/shop"
+                    href="/products"
                     onClick={closeMobile}
                     className="flex items-center gap-3 px-4 py-3 text-[#94a3b8] hover:text-white hover:bg-white/[0.05] rounded-xl transition-all text-sm font-medium"
                   >

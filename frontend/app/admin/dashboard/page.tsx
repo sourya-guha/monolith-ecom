@@ -85,9 +85,7 @@ export default function AdminDashboard() {
             <h2 className="text-lg font-bold text-white mb-4">Management</h2>
             <div className="space-y-3">
               {[
-                { href: '/admin/users', icon: <Users size={20} />, title: 'Manage Users', desc: 'View and manage all users', value: stats.totalUsers, color: 'text-blue-400' },
                 { href: '/admin/products', icon: <Package size={20} />, title: 'Manage Products', desc: 'Review and moderate products', value: stats.totalProducts, color: 'text-purple-400' },
-                { href: '/admin/orders', icon: <ShoppingCart size={20} />, title: 'Manage Orders', desc: 'Process and track orders', value: stats.totalOrders, color: 'text-orange-400' },
               ].map((item) => (
                 <Link key={item.href} href={item.href} className="flex items-center justify-between p-4 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:border-[#7c3aed]/30 hover:bg-white/[0.04] transition-all group">
                   <div className="flex items-center gap-3">

@@ -4,7 +4,6 @@ import type { Metadata } from 'next';
 import { Footer } from "./components/Footer";
 import Navbar from "./components/Navbar";
 import { AuthProvider } from "./lib/auth-context";
-import { CartProvider } from "./lib/cart";
 import ToasterProvider from "./components/ToasterProvider";
 import { SocketProvider } from "./lib/socket-context";
 
@@ -31,11 +30,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ToasterProvider>
           <AuthProvider>
             <SocketProvider>
-              <CartProvider>
-                <Navbar />
-                <main className="min-h-screen">{children}</main>
-                <Footer />
-              </CartProvider>
+              <Navbar />
+              <main className="min-h-screen">{children}</main>
+              <Footer />
             </SocketProvider>
           </AuthProvider>
         </ToasterProvider>

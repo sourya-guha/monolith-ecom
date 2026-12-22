@@ -4,9 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { userApi } from '../../lib/api';
-import { useCart } from '../../lib/cart';
 import { useAuth } from '../../lib/auth-context';
-import { ShoppingCart } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +23,6 @@ export default function CBFRecommendationsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const { addItem } = useCart();
   const { user } = useAuth();
 
   useEffect(() => {
@@ -124,23 +121,6 @@ export default function CBFRecommendationsPage() {
                       <h3 className="text-base font-semibold text-white mb-1 group-hover:text-[#c084fc] transition-colors line-clamp-1">{product.name}</h3>
                     </Link>
                     <p className="text-[#64748b] text-xs mb-4 line-clamp-2 flex-grow">{product.description}</p>
-
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        addItem(product as any);
-                      }}
-                      disabled={product.stock <= 0}
-                      className={`w-full py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
-                        product.stock > 0
-                          ? 'btn-gradient shadow-lg'
-                          : 'bg-white/[0.05] text-[#64748b] cursor-not-allowed border border-white/[0.06]'
-                      }`}
-                    >
-                      <ShoppingCart size={15} />
-                      {product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
-                    </button>
                   </div>
                 </motion.div>
               ))}
