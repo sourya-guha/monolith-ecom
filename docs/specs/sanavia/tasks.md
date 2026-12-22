@@ -203,7 +203,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - **Do:**
     - **Header:** logo, Finder, Categories menu, Guides, search, wishlist count and compare count.
     - **Footer:** category links, the legal pages, the affiliate disclosure and the medical disclaimer.
-- [ ] **T5.3 Shared components.**
+- [x] **T5.3 Shared components.**
   - **Do:** ScoreBadge/ring, ProductCard, OfferTable (with the "Lowest at" logic and `rel="sponsored nofollow noopener"`), ValueMetricChip, Disclaimer, Chips, Breadcrumbs.
   - **Verify:** a storybook-like test page at `/dev/components`, removed before launch.
 - [ ] **T5.4 Home page** (`/`): hero, GoalPicker, quick chips, budget chips, top-ranked carousel and latest guides.
