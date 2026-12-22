@@ -380,7 +380,19 @@ export interface AdminArticle {
 const json = (body: unknown) => JSON.stringify(body);
 const raw = { rawResponse: true } as const;
 
+export interface AnalyticsSummary {
+  range: { from: string; to: string };
+  totals: { clicks: number; conversions: number; commission: number; conversionRate: number; epc: number };
+  commissionByStatus: Record<string, { count: number; commission: number }>;
+  clicksByDay: { date: string; clicks: number }[];
+  byStore: { storeId: string | null; name: string; slug: string | null; clicks: number; conversions: number; commission: number; saleAmount: number; conversionRate: number; epc: number }[];
+  topProducts: { productId: string; title: string; slug: string | null; clicks: number }[];
+}
+
 export const adminApi = {
+  getAnalyticsSummary: (from: string, to: string) =>
+    apiRequest<AnalyticsSummary>(`/admin/analytics/summary${toSearchParams({ from, to })}`, raw),
+
   // Legacy helper used by the old dashboard page; returns the product array.
   getProducts: () => apiRequest('/admin/products', { unwrapKey: 'items' }),
   deleteProduct: (id: string) => apiRequest(`/admin/products/${id}`, { method: 'DELETE', ...raw }),

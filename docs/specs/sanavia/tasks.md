@@ -191,7 +191,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - **Verify:** a 20-row sample CSV imports with 0 errors.
 - [x] **T4.6 Articles editor.**
   - **Do:** a Markdown editor with preview, `[product:slug]` embeds, SEO fields, author and reviewer, and the claim-guard warning.
-- [ ] **T4.7 Dashboard.**
+- [x] **T4.7 Dashboard.**
   - **Do:** KPI tiles (clicks, conversions, commission, EPC), a clicks/day chart, top products and stores.
 - [ ] **T4.8 Phase 4 QA.** Add 5 real products through Quick Add from 3 different stores. **Stop for review.**
 
