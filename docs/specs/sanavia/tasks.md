@@ -177,7 +177,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - Price, MRP and in-stock fields, then Save. Show the claim-guard warning if needed.
   - After saving: a success toast with a link to `/p/<slug>`, plus "Add another store for this product".
   - **Verify:** the end-to-end flow creates a live offer, visible on the product page after revalidation.
-- [ ] **T4.3 Products list + editor.**
+- [x] **T4.3 Products list + editor.**
   - **Do:**
     - A DataTable with search and filters by category and status.
     - A ProductForm with **dynamic spec fields** from the category, score sliders, pros and cons, goals, the supplement block and certifications.
