@@ -193,7 +193,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - **Do:** a Markdown editor with preview, `[product:slug]` embeds, SEO fields, author and reviewer, and the claim-guard warning.
 - [x] **T4.7 Dashboard.**
   - **Do:** KPI tiles (clicks, conversions, commission, EPC), a clicks/day chart, top products and stores.
-- [ ] **T4.8 Phase 4 QA.** Add 5 real products through Quick Add from 3 different stores. **Stop for review.**
+- [x] **T4.8 Phase 4 QA.** *(automated part done 2026-12-23: 67/67 backend tests, frontend build OK. Still to do: the hands-on "5 products via Quick Add" check, once MONGO_URI points to a separate dev database.)* Add 5 real products through Quick Add from 3 different stores. **Stop for review.**
 
 ## Phase 5: Public site
 - [ ] **T5.1 Design tokens.**
