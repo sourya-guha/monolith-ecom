@@ -79,7 +79,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T1.11 Phase 1 QA.** Boot both apps, open `/` and `/admin/login`, check the console has no errors. **Stop for review.**
 
 ## Phase 2: Schema and services
-- [ ] **T2.1 Category model + seed.**
+- [x] **T2.1 Category model + seed.**
   - **Files:** `models/Category.js`, `scripts/seedCategories.js`.
   - **Do:** seed Tier 1: protein, multivitamin, omega-3, BP monitor, pulse oximeter, thermometer, glucometer, smart scale, dumbbells, yoga mat, treadmill, mattress, pillow, fitness band, smartwatch, smart ring. Each has `specFields`, `scoreConfig`, `valueMetric` and `goals`.
   - **Verify:** the seed is idempotent (running it twice makes no duplicates).
