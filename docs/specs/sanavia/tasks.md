@@ -92,7 +92,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T2.4 Offer + PriceHistory models.**
   - **Files:** `models/Offer.js`, `models/PriceHistory.js`.
   - **Verify:** the unique `{productId, storeId}` index rejects duplicates.
-- [ ] **T2.5 Click + Conversion models.**
+- [x] **T2.5 Click + Conversion models.**
   - **Files:** `models/Click.js` (TTL index), `models/Conversion.js`.
   - **Verify:** indexes exist in Mongo.
 - [ ] **T2.6 Article model.**
