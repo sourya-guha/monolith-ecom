@@ -103,7 +103,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T2.8 `services/cuelinks.js`.**
   - **Do:** ping, listCampaigns, convertLink, listTransactions, requestAccess. Add retry/backoff and an 8 s timeout. Never log the key.
   - **Verify:** `node -e "require('./services/cuelinks').ping().then(console.log)"` prints the publisher. A unit test with a stubbed fetch covers the 429 retry.
-- [ ] **T2.9 `services/url.js`.**
+- [x] **T2.9 `services/url.js`.**
   - **Do:** `normaliseStoreUrl` (strip `utm_*`, `fbclid`, `gclid` and the hash) and `hostToDomain` (drop `www.` and `m.`, fall back to the parent domain).
   - **Verify:** unit tests for amazon.in, m.muscleblaze.com and shop.x.com.
 - [ ] **T2.10 `services/pricing.js`.**
