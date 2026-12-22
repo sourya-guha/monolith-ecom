@@ -139,7 +139,7 @@ TTL index of 400 days on `createdAt`.
 | POST | `/links/preview` | `{url}` → `{normalisedUrl, store:{id,name,slug,logo,linkable,accessStatus}|null, trackingUrl, affiliated, matchedProducts[], error?}` (W2, steps 1–4). `convertLink` is only called when a Store matched; a Cuelinks failure returns 200 with `trackingUrl:null, affiliated:false, error` |
 | POST | `/offers` | Upsert by `{productId, storeId}` (W2, step 2) |
 | PATCH/DELETE | `/offers/:id` | |
-| CRUD | `/products`, `/categories`, `/articles` | |
+| GET/POST/PATCH(PUT)/DELETE | `/products`, `/categories`, `/articles` (+ `/:id`) | Bodies whitelisted by `middleware/validate.js`. Product and article saves return `claimWarnings:[{field,words}]` (never blocks). Category delete → 409 while it has products/children |
 | GET/PATCH | `/stores`, `/stores/:id` | |
 | POST | `/stores/sync` | Run the campaign sync now |
 | POST | `/import/preview`, `/import/commit` | CSV (W5) |

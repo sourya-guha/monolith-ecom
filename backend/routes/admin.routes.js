@@ -3,12 +3,32 @@ const auth = require('../middleware/auth.middleware');
 const role = require('../middleware/role.middleware');
 const { syncStores } = require('../controllers/stores.controller');
 const offers = require('../controllers/admin/offers.controller');
+const { validate } = require('../middleware/validate');
+const products = require('../controllers/admin/products.controller');
+const categories = require('../controllers/admin/categories.controller');
+const articles = require('../controllers/admin/articles.controller');
+const stores = require('../controllers/admin/stores.controller');
 const links = require('../controllers/admin/links.controller');
 
 // All routes — admin only
 router.use(auth, role('admin'));
 
 router.post('/stores/sync', syncStores);
+router.get('/stores', stores.list);
+router.get('/stores/:id', stores.get);
+router.patch('/stores/:id', validate(stores.patchSchema, { partial: true }), stores.update);
+
+const crud = (path, c) => {
+  router.get(path, c.list);
+  router.get(`${path}/:id`, c.get);
+  router.post(path, validate(c.schema), c.create);
+  router.patch(`${path}/:id`, validate(c.schema, { partial: true }), c.update);
+  router.put(`${path}/:id`, validate(c.schema, { partial: true }), c.update);
+  router.delete(`${path}/:id`, c.remove);
+};
+crud('/products', products);
+crud('/categories', categories);
+crud('/articles', articles);
 router.post('/links/preview', links.preview);
 router.post('/offers', offers.upsert);
 router.patch('/offers/:id', offers.update);

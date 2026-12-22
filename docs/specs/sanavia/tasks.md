@@ -151,7 +151,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
     - A price change writes PriceHistory.
     - `lowestPrice` updates.
     - The cache is invalidated.
-- [ ] **T3.7 Admin: product, category and article CRUD.**
+- [x] **T3.7 Admin: product, category and article CRUD.**
   - **Files:** `controllers/admin/products|categories|articles.controller.js`, `validate.js` middleware.
   - **Verify:** create → publish → it appears in `/api/public/products`.
 - [ ] **T3.8 Transaction sync (W4).**
