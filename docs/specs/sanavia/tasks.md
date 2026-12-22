@@ -163,7 +163,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T3.10 Analytics API.**
   - **Do:** build `GET /api/admin/analytics/summary` with clicks/day, by store, by product, conversions and commission.
   - **Verify:** the numbers match a manual Mongo count.
-- [ ] **T3.11 Phase 3 QA + smoke script.**
+- [x] **T3.11 Phase 3 QA + smoke script.**
   - **Files:** `scripts/smoke.js`.
   - **Verify:** the smoke test passes against local. **Stop for review.**
 
