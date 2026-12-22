@@ -70,7 +70,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - **Files:** `controllers/auth.controller.js` (keep `login` only, and reject non-admins with 403), `routes/auth.routes.js`, `utils/otp.js` + `utils/email.js` (delete if unused), `models/User.js` (role enum `['admin']`).
   - **Do:** add `scripts/createAdmin.js` that reads `ADMIN_EMAIL` and an `ADMIN_PASSWORD` prompt or environment variable.
   - **Verify:** admin login returns a token. A non-admin gets 403.
-- [ ] **T1.9 Backend: user routes.**
+- [x] **T1.9 Backend: user routes.**
   - **Do:** delete `routes/user.routes.js` and `controllers/user.controller.js`, and remove the mount. The product-read parts are rebuilt in T3.4.
   - **Verify:** boots.
 - [ ] **T1.10 Clean env and deploy config.**

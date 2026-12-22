@@ -70,7 +70,6 @@ app.get('/', (req, res) => {
   res.json({ message: 'Ecommerce API is running' });
 });
 app.use('/api/auth', require('./routes/auth.routes'));
-app.use('/api/user', require('./routes/user.routes'));
 app.use('/api/admin', require('./routes/admin.routes'));
 
 app.use((req, res) => {
