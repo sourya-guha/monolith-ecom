@@ -8,6 +8,7 @@ import { chatApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
 import { useSocket } from '../../lib/socket-context';
 import { ArrowLeft, Send } from 'lucide-react';
+import { toast } from 'sonner';
 
 type Message = { _id: string; text: string; createdAt: string; sender: { _id?: string; id?: string; name: string; role: string }; };
 type Conversation = { _id: string; buyer: { _id?: string; id?: string; name: string; email: string }; seller: { _id?: string; id?: string; name: string; email: string }; product?: { _id: string; name: string; images?: string[] }; };
@@ -49,8 +50,15 @@ export default function BuyerChatThread() {
       if (payload.conversationId !== conversationId) return;
       setMessages((prev) => [...prev, payload.message]);
     };
+    const onChatError = (payload: { message?: string }) => {
+      toast.error(payload.message || 'Chat is temporarily unavailable.');
+    };
     socket.on('chat:message', onMessage);
-    return () => { socket.off('chat:message', onMessage); };
+    socket.on('chat:error', onChatError);
+    return () => {
+      socket.off('chat:message', onMessage);
+      socket.off('chat:error', onChatError);
+    };
   }, [socket, conversationId]);
 
   const otherName = useMemo(() => conversation?.seller?.name || 'Seller', [conversation]);

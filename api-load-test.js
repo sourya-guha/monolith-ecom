@@ -26,5 +26,5 @@ export default function () {
   // const res2 = http.get(`${API_BASE_URL}/user/products/categories`);
   // check(res2, { 'categories status is 200': (r) => r.status === 200 });
 
-  sleep(1);
+  sleep(0.1);
 }
