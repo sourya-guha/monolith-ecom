@@ -115,7 +115,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T2.12 `services/claimGuard.js`.** Returns the flagged words. **Verify:** unit test.
 
   *(T2.7–T2.12 can run in parallel once the models exist.)*
-- [ ] **T2.13 Phase 2 QA.** `node --test` passes, seed runs. **Stop for review.**
+- [x] **T2.13 Phase 2 QA.** `node --test` passes, seed runs. **Stop for review.**
 
 ## Phase 3: Affiliate core (Cuelinks)
 - [ ] **T3.1 Campaign sync job (W3).**
