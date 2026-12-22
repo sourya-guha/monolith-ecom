@@ -322,6 +322,26 @@ export interface OfferSaveResult {
   warning?: string;
 }
 
+export interface AdminStore {
+  _id: string;
+  name: string;
+  slug: string;
+  domain: string;
+  logo?: string;
+  active: boolean;
+  linkable: boolean;
+  notes?: string;
+  cuelinks?: {
+    campaignId?: number;
+    accessStatus?: string;
+    payout?: number;
+    payoutType?: string;
+    cookieDuration?: number;
+    epc7d?: number;
+    epc90d?: number;
+  };
+}
+
 const json = (body: unknown) => JSON.stringify(body);
 const raw = { rawResponse: true } as const;
 
@@ -340,6 +360,13 @@ export const adminApi = {
     apiRequest<{ product: AdminProduct; claimWarnings: ClaimWarning[] }>(`/admin/products/${id}`, { method: 'PATCH', body: json(body), ...raw }),
 
   listCategories: () => apiRequest<{ items: AdminCategory[] }>('/admin/categories', raw),
+
+  listStores: (params: { page?: number; limit?: number; q?: string; status?: string }) =>
+    apiRequest<Paged<AdminStore>>(`/admin/stores${toSearchParams(params as Record<string, Primitive>)}`, raw),
+  updateStore: (id: string, body: Partial<Pick<AdminStore, 'active' | 'logo' | 'notes' | 'name'>>) =>
+    apiRequest<{ store: AdminStore }>(`/admin/stores/${id}`, { method: 'PATCH', body: json(body), ...raw }),
+  syncStores: () =>
+    apiRequest<{ success: boolean; summary: Record<string, number> }>('/admin/stores/sync', { method: 'POST', ...raw }),
 
   previewLink: (url: string) =>
     apiRequest<LinkPreview>('/admin/links/preview', { method: 'POST', body: json({ url }), ...raw }),

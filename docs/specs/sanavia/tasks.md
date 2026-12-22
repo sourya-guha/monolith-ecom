@@ -183,7 +183,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
     - A ProductForm with **dynamic spec fields** from the category, score sliders, pros and cons, goals, the supplement block and certifications.
     - An **Offers tab** that reuses `QuickAddLink` in product-fixed mode.
   - **Verify:** edit → save → the public page updates.
-- [ ] **T4.4 Stores page.**
+- [x] **T4.4 Stores page.**
   - **Do:** a table showing commission, cookie, status and EPC, with a "Sync now" button and an active toggle.
   - **Verify:** the toggle hides that store's offers on public pages.
 - [ ] **T4.5 CSV import wizard (W5).**
