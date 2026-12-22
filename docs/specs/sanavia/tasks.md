@@ -86,7 +86,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T2.2 Store model.**
   - **Files:** `models/Store.js` with a `linkable` virtual.
   - **Verify:** unique index on `domain` and `cuelinks.campaignId`.
-- [ ] **T2.3 Product model.**
+- [x] **T2.3 Product model.**
   - **Files:** `models/Product.js`. Replace the old one (keep a backup in git history only).
   - **Verify:** indexes created. Slug uniqueness is enforced.
 - [ ] **T2.4 Offer + PriceHistory models.**
