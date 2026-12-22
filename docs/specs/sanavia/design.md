@@ -191,7 +191,7 @@ The same component is embedded in the Product editor's **Offers** tab, with the 
 Take a Redis lock `lock:syncCampaigns`, then page through all campaigns. For each one, upsert the Store by `cuelinks.campaignId` (domain from `campaign.domain`) and update the commission, cookie, status and EPC. Stores that no longer appear get `accessStatus='missing'`. Offers whose store isn't linkable get `status='inactive'`, `inactiveReason='store'` so they disappear from public pages; when the store becomes linkable again the sync re-activates exactly those (affiliated, reason `store`) offers. Finally, log a summary.
 
 ### W4: Daily transaction sync (04:00 IST)
-Read the `updated_since` value stored by the last run, then page through `/transactions`. Upsert each Conversion by `cuelinksTxnId`, and set `clickId = subId` when it's a valid ObjectId. Store the new cursor.
+Read the `updated_since` value stored by the last run, then page through `/transactions`. Upsert each Conversion by `cuelinksTxnId`, and set `clickId = subId` when it's a valid ObjectId. Store the new cursor (`SyncState` key `transactions:updatedSince` = run start − 1 day, so late status changes are re-fetched; first run and any older cursor are clamped to 89 days). Transaction field names are matched leniently (`id|transaction_id`, `sub_id|subid`, `sale_amount|order_amount`, `commission|payout`, …) and `raw` is kept — **verify against a real response once the first transaction exists**.
 
 ### W5: CSV import
 Columns: `product_slug?, title, brand, category_slug, image_url, store_url, price, mrp, in_stock, spec.<key>...`.

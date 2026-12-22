@@ -154,7 +154,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T3.7 Admin: product, category and article CRUD.**
   - **Files:** `controllers/admin/products|categories|articles.controller.js`, `validate.js` middleware.
   - **Verify:** create → publish → it appears in `/api/public/products`.
-- [ ] **T3.8 Transaction sync (W4).**
+- [x] **T3.8 Transaction sync (W4).**
   - **Files:** `cron/jobs/syncTransactions.js` (04:00 IST), the cursor stored in Mongo or Redis.
   - **Verify:** a run with no transactions does nothing and has no errors. A stubbed transaction with a subId links to its Click.
 - [ ] **T3.9 Nightly recompute (W6).**
