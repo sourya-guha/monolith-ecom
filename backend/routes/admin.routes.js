@@ -8,6 +8,7 @@ const products = require('../controllers/admin/products.controller');
 const categories = require('../controllers/admin/categories.controller');
 const articles = require('../controllers/admin/articles.controller');
 const stores = require('../controllers/admin/stores.controller');
+const analytics = require('../controllers/admin/analytics.controller');
 const links = require('../controllers/admin/links.controller');
 
 // All routes — admin only
@@ -33,5 +34,6 @@ router.post('/links/preview', links.preview);
 router.post('/offers', offers.upsert);
 router.patch('/offers/:id', offers.update);
 router.delete('/offers/:id', offers.remove);
+router.get('/analytics/summary', analytics.summary);
 
 module.exports = router;

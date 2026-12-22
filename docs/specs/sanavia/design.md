@@ -143,7 +143,7 @@ TTL index of 400 days on `createdAt`.
 | GET/PATCH | `/stores`, `/stores/:id` | |
 | POST | `/stores/sync` | Run the campaign sync now |
 | POST | `/import/preview`, `/import/commit` | CSV (W5) |
-| GET | `/analytics/summary?from&to` | Clicks, conversions, commission, by store/product |
+| GET | `/analytics/summary?from&to` | `{range, totals{clicks,conversions,commission,conversionRate,epc}, commissionByStatus, clicksByDay (IST), byStore[{clicks,conversions,commission,conversionRate,epc}], topProducts (10)}`. Defaults to the last 30 days; commission excludes rejected/cancelled/declined/invalid statuses; bot clicks excluded |
 
 Error contract: `{ message, field? }`. 4xx is sent directly by controllers. Everything else goes through `next(err)` to the central handler.
 
