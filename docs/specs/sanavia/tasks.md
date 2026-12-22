@@ -213,7 +213,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T5.7 Category landing** (`/c/[slug]`): intro, embedded finder, FAQ.
 - [x] **T5.8 Compare + wishlist:** the `lib/storage.ts` hooks plus the pages.
 - [x] **T5.9 Blog list + article page:** product embeds, author box, reviewed date, sources.
-- [ ] **T5.10 Static pages:** about, contact (reuse `ContactForm`), privacy, terms, disclosure, editorial-policy.
+- [x] **T5.10 Static pages:** about, contact (reuse `ContactForm`), privacy, terms, disclosure, editorial-policy.
 - [ ] **T5.11 Phase 5 QA:**
   - Lighthouse ≥ 90 for performance, SEO and accessibility on the home page and one product page.
   - Mobile check at 360 px.
