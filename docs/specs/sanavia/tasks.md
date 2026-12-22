@@ -186,7 +186,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T4.4 Stores page.**
   - **Do:** a table showing commission, cookie, status and EPC, with a "Sync now" button and an active toggle.
   - **Verify:** the toggle hides that store's offers on public pages.
-- [ ] **T4.5 CSV import wizard (W5).**
+- [x] **T4.5 CSV import wizard (W5).**
   - **Do:** upload → preview table with row errors → commit → summary. Add `scripts/importCsv.js` as a command-line version.
   - **Verify:** a 20-row sample CSV imports with 0 errors.
 - [ ] **T4.6 Articles editor.**

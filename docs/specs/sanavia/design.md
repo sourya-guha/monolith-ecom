@@ -197,6 +197,7 @@ Read the `updated_since` value stored by the last run, then page through `/trans
 Columns: `product_slug?, title, brand, category_slug, image_url, store_url, price, mrp, in_stock, spec.<key>...`.
 - **Preview:** parse, validate each row (category exists, numbers valid, store recognised by domain), and return the row errors. Nothing is written.
 - **Commit:** for each valid row, upsert the product and run W2 steps 3 and 5–8. Max 500 rows, throttled to 5 convert calls/s.
+- **Transport:** no multipart. The client reads the file and sends `{csv}` as JSON (max ~1MB). Parser: `services/csv.js`; logic: `services/importer.js`; offer upsert shared via `services/offerUpsert.js`. Invalid rows are skipped on commit; imported products stay `draft`. CLI: `scripts/importCsv.js <file> [--commit]`.
 
 ### W6: Nightly recompute (02:00 IST)
 For each published product:

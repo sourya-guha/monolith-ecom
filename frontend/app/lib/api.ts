@@ -342,6 +342,25 @@ export interface AdminStore {
   };
 }
 
+export interface ImportRowError { field: string; message: string }
+export interface ImportPreviewRow {
+  row: number;
+  ok: boolean;
+  errors: ImportRowError[];
+  title: string;
+  slug: string;
+  category: string;
+  store: string | null;
+  linkable: boolean | null;
+  price: number | null;
+  productExists: boolean;
+}
+export interface ImportPreview { total: number; valid: number; invalid: number; rows: ImportPreviewRow[] }
+export interface ImportCommitResult {
+  summary: { total: number; productsCreated: number; offersCreated: number; offersUpdated: number; inactive: number; skipped: number; failed: number };
+  results: { row: number; status: 'created' | 'updated' | 'skipped' | 'failed'; slug?: string; offerStatus?: string; message?: string; warning?: string; errors?: ImportRowError[] }[];
+}
+
 const json = (body: unknown) => JSON.stringify(body);
 const raw = { rawResponse: true } as const;
 
@@ -367,6 +386,11 @@ export const adminApi = {
     apiRequest<{ store: AdminStore }>(`/admin/stores/${id}`, { method: 'PATCH', body: json(body), ...raw }),
   syncStores: () =>
     apiRequest<{ success: boolean; summary: Record<string, number> }>('/admin/stores/sync', { method: 'POST', ...raw }),
+
+  importPreview: (csv: string) =>
+    apiRequest<ImportPreview>('/admin/import/preview', { method: 'POST', body: json({ csv }), ...raw }),
+  importCommit: (csv: string) =>
+    apiRequest<ImportCommitResult>('/admin/import/commit', { method: 'POST', body: json({ csv }), ...raw }),
 
   previewLink: (url: string) =>
     apiRequest<LinkPreview>('/admin/links/preview', { method: 'POST', body: json({ url }), ...raw }),
