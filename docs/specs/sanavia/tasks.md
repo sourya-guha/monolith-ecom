@@ -95,7 +95,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T2.5 Click + Conversion models.**
   - **Files:** `models/Click.js` (TTL index), `models/Conversion.js`.
   - **Verify:** indexes exist in Mongo.
-- [ ] **T2.6 Article model.**
+- [x] **T2.6 Article model.**
   - **Files:** `models/Article.js`.
 - [ ] **T2.7 `services/slug.js`.**
   - **Do:** lowercase, transliterate ₹ → "rs", collapse dashes. Ensure uniqueness with `-2`, `-3`.
