@@ -6,6 +6,8 @@ import FinderView from '../../components/finder/FinderView';
 import { getCategories } from '../../lib/catalog';
 import { normalizeParams } from '../../lib/finder';
 import { Markdown } from '../../lib/markdown';
+import JsonLd from '../../components/JsonLd';
+import { breadcrumbLd, faqLd } from '../../lib/seo';
 
 // Category data is cached for an hour; the finder reads live results per request via searchParams.
 export const revalidate = 3600;
@@ -44,6 +46,8 @@ export default async function CategoryPage({ params, searchParams }: { params: P
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Products', path: '/products' }, { name: category.name, path: `/c/${category.slug}` }])} />
+      <JsonLd data={faqLd(faq)} />
       <Breadcrumbs items={[{ label: 'Products', href: '/products' }, { label: category.name }]} />
       <h1 className="mt-4 font-heading text-3xl font-semibold tracking-tight text-teal-deep sm:text-4xl">
         Best {category.name} in India

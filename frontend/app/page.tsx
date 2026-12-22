@@ -8,6 +8,8 @@ import { apiBase } from './lib/links';
 import type { ProductCardData } from './lib/types';
 import ProductCard from './components/ProductCard';
 import { ChipLink, ChipRow } from './components/Chips';
+import JsonLd from './components/JsonLd';
+import { organizationLd, websiteLd } from './lib/seo';
 
 export const revalidate = 600;
 
@@ -66,6 +68,8 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={organizationLd()} />
+      <JsonLd data={websiteLd()} />
       <section className="bg-mist">
         <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-24">
           <h1 className="font-heading text-4xl font-semibold tracking-tight text-teal-deep sm:text-5xl">

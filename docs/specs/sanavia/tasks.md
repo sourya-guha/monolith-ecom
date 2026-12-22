@@ -220,7 +220,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - **Stop for review.**
 
 ## Phase 6: SEO and compliance
-- [ ] **T6.1 JSON-LD helpers** in `lib/seo.ts` (Product + AggregateOffer, Breadcrumb, Article, FAQPage).
+- [x] **T6.1 JSON-LD helpers** in `lib/seo.ts` (Product + AggregateOffer, Breadcrumb, Article, FAQPage).
   - **Verify:** Google Rich Results Test passes on a product page.
 - [ ] **T6.2 `generateMetadata`** for every route: Open Graph images, canonical URLs, the filter-page canonical rules.
 - [ ] **T6.3 Sitemap and robots:** `app/sitemap.ts` (from `/sitemap-data`) and `app/robots.ts` (disallow `/admin` and `/go`).

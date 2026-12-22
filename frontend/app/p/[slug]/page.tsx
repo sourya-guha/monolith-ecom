@@ -15,6 +15,8 @@ import UnavailableNotice from '../../components/product/UnavailableNotice';
 import { getPriceHistory, getProduct, type ProductDetail } from '../../lib/catalog';
 import { formatINR } from '../../lib/format';
 import { Markdown } from '../../lib/markdown';
+import JsonLd from '../../components/JsonLd';
+import { breadcrumbLd, productLd } from '../../lib/seo';
 
 // ISR: rendered on first request, refreshed every 30 min and on admin save (/api/revalidate).
 export const revalidate = 1800;
@@ -86,6 +88,8 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <JsonLd data={productLd(p, offers)} />
+      <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, ...(cat ? [{ name: cat.name, path: `/c/${cat.slug}` }] : []), { name: p.title, path: `/p/${p.slug}` }])} />
       <Breadcrumbs items={crumbs} />
 
       <div className="mt-4">

@@ -8,6 +8,8 @@ import ProductCard from '../../components/ProductCard';
 import { getArticle, getCardsBySlugs } from '../../lib/catalog';
 import { formatDate, readingMinutes } from '../../lib/format';
 import { Markdown } from '../../lib/markdown';
+import JsonLd from '../../components/JsonLd';
+import { articleLd, breadcrumbLd } from '../../lib/seo';
 import type { ProductCardData } from '../../lib/types';
 
 export const revalidate = 1800;
@@ -66,6 +68,8 @@ export default async function ArticlePage({ params }: { params: Params }) {
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <JsonLd data={articleLd(a)} />
+      <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }, { name: a.title, path: `/blog/${a.slug}` }])} />
       <Breadcrumbs items={[{ label: 'Blog', href: '/blog' }, { label: a.title }]} />
       <h1 className="mt-4 font-heading text-3xl font-semibold tracking-tight text-teal-deep sm:text-4xl">{a.title}</h1>
       <p className="mt-3 text-sm text-ink-soft">
