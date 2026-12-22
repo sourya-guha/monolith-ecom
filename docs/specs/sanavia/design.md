@@ -136,7 +136,7 @@ TTL index of 400 days on `createdAt`.
 ### Admin (`/api/admin`, `auth` + `role(admin)`)
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/links/preview` | `{url}` → `{store, campaignStatus, trackingUrl, affiliated, matchedProducts[]}` (W2, step 1) |
+| POST | `/links/preview` | `{url}` → `{normalisedUrl, store:{id,name,slug,logo,linkable,accessStatus}|null, trackingUrl, affiliated, matchedProducts[], error?}` (W2, steps 1–4). `convertLink` is only called when a Store matched; a Cuelinks failure returns 200 with `trackingUrl:null, affiliated:false, error` |
 | POST | `/offers` | Upsert by `{productId, storeId}` (W2, step 2) |
 | PATCH/DELETE | `/offers/:id` | |
 | CRUD | `/products`, `/categories`, `/articles` | |

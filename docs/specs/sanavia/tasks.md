@@ -138,7 +138,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - **Files:** `routes/public.routes.js`, `controllers/public/*.js`.
   - **Do:** build `GET /categories`, `/products` (filters, sort, facets, paging), `/products/:slug`, `/products/:slug/price-history`, `/compare`, `/articles`, `/articles/:slug` and `/sitemap-data`, with Redis caching and invalidation helpers.
   - **Verify:** curl each one. Filters work together, e.g. category + maxPrice + spec.
-- [ ] **T3.5 Admin: link preview (W2 steps 1–4).**
+- [x] **T3.5 Admin: link preview (W2 steps 1–4).**
   - **Files:** `controllers/admin/links.controller.js`, `POST /api/admin/links/preview`.
   - **Verify:**
     - A MuscleBlaze URL → `store.slug='muscleblaze'`, `affiliated:true`.
