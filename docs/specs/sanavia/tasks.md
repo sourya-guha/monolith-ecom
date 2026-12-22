@@ -54,7 +54,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - **Files:** `lib/auth-context.tsx`.
   - **Do:** keep `login`, `logout`, `user`, `token`. Remove `register` and `verifyOtp`. Wrap the provider **only** around `app/admin/layout.tsx`, not the whole site.
   - **Verify:** public pages render without the provider.
-- [ ] **T1.6 Backend: orders, sellers, chat, socket.io.**
+- [x] **T1.6 Backend: orders, sellers, chat, socket.io.**
   - **Files:**
     - delete `models/Order.js`, `ChatConversation.js`, `ChatMessage.js`,
     - delete `routes/seller.routes.js`, `chat.routes.js`,
