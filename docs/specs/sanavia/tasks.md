@@ -83,7 +83,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - **Files:** `models/Category.js`, `scripts/seedCategories.js`.
   - **Do:** seed Tier 1: protein, multivitamin, omega-3, BP monitor, pulse oximeter, thermometer, glucometer, smart scale, dumbbells, yoga mat, treadmill, mattress, pillow, fitness band, smartwatch, smart ring. Each has `specFields`, `scoreConfig`, `valueMetric` and `goals`.
   - **Verify:** the seed is idempotent (running it twice makes no duplicates).
-- [ ] **T2.2 Store model.**
+- [x] **T2.2 Store model.**
   - **Files:** `models/Store.js` with a `linkable` virtual.
   - **Verify:** unique index on `domain` and `cuelinks.campaignId`.
 - [ ] **T2.3 Product model.**
