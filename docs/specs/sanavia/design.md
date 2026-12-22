@@ -205,7 +205,7 @@ For each published product:
 - computed sub-scores,
 - `sanaviaScore` = Σ weight·score / Σ weight.
 
-Then mark offers with `lastCheckedAt` older than 14 days as `stale`.
+Order: first mark active offers with `lastCheckedAt` older than 14 days (or never checked and created >14 days ago) as `stale`, then recompute, so stale offers are excluded from `lowestPrice`. Re-saving the link via Quick Add makes an offer active again.
 
 ### Scoring (`services/scoring.js`)
 - **Manual sub-scores:** entered by the admin, 0–100.

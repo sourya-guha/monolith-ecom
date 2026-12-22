@@ -2,6 +2,7 @@ const cron = require('node-cron');
 const { syncCampaigns } = require('./jobs/syncCampaigns');
 
 const { syncTransactions } = require('./jobs/syncTransactions');
+const { nightlyRecompute } = require('./jobs/nightlyRecompute');
 
 const TZ = 'Asia/Kolkata';
 
@@ -17,7 +18,8 @@ const run = (name, fn) => async () => {
 const startCronJobs = () => {
   cron.schedule('0 3 * * *', run('syncCampaigns', syncCampaigns), { timezone: TZ, name: 'syncCampaigns' });
   cron.schedule('0 4 * * *', run('syncTransactions', syncTransactions), { timezone: TZ, name: 'syncTransactions' });
-  console.log('[Cron] Scheduler initialized: syncCampaigns 03:00 IST, syncTransactions 04:00 IST.');
+  cron.schedule('0 2 * * *', run('nightlyRecompute', nightlyRecompute), { timezone: TZ, name: 'nightlyRecompute' });
+  console.log('[Cron] Scheduler initialized: nightlyRecompute 02:00, syncCampaigns 03:00, syncTransactions 04:00 IST.');
 };
 
 module.exports = { startCronJobs };
