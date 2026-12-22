@@ -109,7 +109,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
 - [x] **T2.10 `services/pricing.js`.**
   - **Do:** `recomputeProduct(id)` → lowestPrice, lowestOfferId, offerCount, valueMetric. `recordPriceChange(offer, oldPrice)`.
   - **Verify:** unit test with 3 offers (one out of stock, one inactive).
-- [ ] **T2.11 `services/scoring.js`.**
+- [x] **T2.11 `services/scoring.js`.**
   - **Do:** percentile helper, computed sub-scores, value score, `sanaviaScore`.
   - **Verify:** unit test on a 5-product fixture.
 - [x] **T2.12 `services/claimGuard.js`.** Returns the flagged words. **Verify:** unit test.

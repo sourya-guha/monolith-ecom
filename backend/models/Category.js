@@ -15,6 +15,7 @@ const scoreConfigSchema = new mongoose.Schema({
   label: { type: String, required: true },
   weight: { type: Number, default: 1 },
   source: { type: String, enum: ['manual', 'computed'], default: 'manual' },
+  specKey: String, // computed only: the specField it scores (defaults to a match on key)
 }, { _id: false });
 
 const categorySchema = new mongoose.Schema({

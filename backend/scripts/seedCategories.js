@@ -8,7 +8,8 @@ const bool = (key, label, filterable = true) =>
   ({ key, label, type: 'bool', filterable, compareBetter: 'high' });
 const en = (key, label, enumValues, filterable = true) =>
   ({ key, label, type: 'enum', enumValues, filterable });
-const sc = (key, label, weight, source = 'manual') => ({ key, label, weight, source });
+const sc = (key, label, weight, source = 'manual', specKey) =>
+  ({ key, label, weight, source, ...(specKey ? { specKey } : {}) });
 
 const PRICE_PER_SERVING = { key: 'pricePerServing', label: 'Price per serving' };
 
@@ -51,7 +52,7 @@ const CATEGORIES = [
       en('source', 'Source', ['fish', 'krill', 'algae']),
       bool('labTested', 'Lab tested'), bool('vegan', 'Vegan'),
     ],
-    scoreConfig: [sc('potency', 'EPA/DHA potency', 3, 'computed'), sc('purity', 'Purity & testing', 3),
+    scoreConfig: [sc('potency', 'EPA/DHA potency', 3, 'computed', 'epaDhaPerServingMg'), sc('purity', 'Purity & testing', 3),
       sc('value', 'Value for money', 3, 'computed')],
   },
   {
@@ -91,7 +92,7 @@ const CATEGORIES = [
       num('measureTimeSec', 'Measurement time', 's', 'low'),
       bool('memoryRecall', 'Memory recall'), bool('clinicallyValidated', 'Clinically validated'),
     ],
-    scoreConfig: [sc('accuracy', 'Accuracy', 4), sc('speed', 'Speed', 2, 'computed'),
+    scoreConfig: [sc('accuracy', 'Accuracy', 4), sc('speed', 'Speed', 2, 'computed', 'measureTimeSec'),
       sc('value', 'Value for money', 3, 'computed')],
   },
   {
