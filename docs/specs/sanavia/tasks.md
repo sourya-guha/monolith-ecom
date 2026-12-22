@@ -97,7 +97,7 @@ Each task ends with: backend starts (`npm run dev`, no crash), frontend builds (
   - **Verify:** indexes exist in Mongo.
 - [x] **T2.6 Article model.**
   - **Files:** `models/Article.js`.
-- [ ] **T2.7 `services/slug.js`.**
+- [x] **T2.7 `services/slug.js`.**
   - **Do:** lowercase, transliterate ₹ → "rs", collapse dashes. Ensure uniqueness with `-2`, `-3`.
   - **Verify:** unit test.
 - [ ] **T2.8 `services/cuelinks.js`.**
