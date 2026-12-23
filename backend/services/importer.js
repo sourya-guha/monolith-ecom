@@ -10,7 +10,7 @@ const { upsertOffer } = require('./offerUpsert');
 const MAX_ROWS = 500;
 const MAX_BYTES = 1024 * 1024;
 const REQUIRED = ['title', 'category_slug', 'store_url', 'price'];
-const TEMPLATE_HEADERS = ['product_slug', 'title', 'brand', 'category_slug', 'image_url', 'store_url', 'price', 'mrp', 'in_stock', 'spec.protein_per_serving_g'];
+const TEMPLATE_HEADERS = ['product_slug', 'title', 'brand', 'category_slug', 'image_url', 'store_url', 'price', 'mrp', 'in_stock', 'spec.proteinPerServingG', 'spec.servingSizeG', 'spec.servingsPerPack'];
 
 class ImportError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }

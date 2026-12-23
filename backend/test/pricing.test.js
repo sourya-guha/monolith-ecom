@@ -55,3 +55,13 @@ test('recordPriceChange writes only on change', async () => {
   assert.ok(await recordPriceChange(o, 100));
   assert.strictEqual(await PriceHistory.countDocuments(), 2);
 });
+
+test('computeValueMetric falls back to specs when the supplement block is empty (CSV imports)', () => {
+  const { computeValueMetric } = require('../services/pricing');
+  const fromSpecs = { supplement: {}, specs: new Map([['servingsPerPack', 30], ['proteinPerServingG', 25]]) };
+  assert.strictEqual(computeValueMetric('pricePerGramProtein', 1500, fromSpecs), 2);
+  assert.strictEqual(computeValueMetric('pricePerServing', 1500, fromSpecs), 50);
+  const supplementWins = { supplement: { servingsPerPack: 10, proteinPerServingG: 30 }, specs: { servingsPerPack: 99 } };
+  assert.strictEqual(computeValueMetric('pricePerServing', 1000, supplementWins), 100);
+  assert.strictEqual(computeValueMetric('pricePerGramProtein', 1000, { specs: {} }), null);
+});

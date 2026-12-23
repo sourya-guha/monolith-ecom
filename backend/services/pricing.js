@@ -6,13 +6,23 @@ const Category = require('../models/Category');
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
+// Reads a number from the supplement block first, then from specs (CSV imports fill specs only).
+function supplementNumber(product, key) {
+  const fromSupplement = product.supplement && product.supplement[key];
+  if (fromSupplement > 0) return fromSupplement;
+  const specs = product.specs;
+  const fromSpecs = specs && (typeof specs.get === 'function' ? specs.get(key) : specs[key]);
+  const n = Number(fromSpecs);
+  return n > 0 ? n : undefined;
+}
+
 function computeValueMetric(key, price, product) {
-  const s = product.supplement || {};
-  const servings = s.servingsPerPack;
+  const servings = supplementNumber(product, 'servingsPerPack');
   if (!(price > 0) || !(servings > 0)) return null;
   if (key === 'pricePerServing') return round2(price / servings);
   if (key === 'pricePerGramProtein') {
-    return s.proteinPerServingG > 0 ? round2(price / (servings * s.proteinPerServingG)) : null;
+    const protein = supplementNumber(product, 'proteinPerServingG');
+    return protein > 0 ? round2(price / (servings * protein)) : null;
   }
   return null;
 }
