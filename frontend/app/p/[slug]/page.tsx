@@ -12,7 +12,7 @@ import PriceChart from '../../components/product/PriceChart';
 import ProductActions from '../../components/product/ProductActions';
 import ProductGallery from '../../components/product/ProductGallery';
 import UnavailableNotice from '../../components/product/UnavailableNotice';
-import { getPriceHistory, getProduct, type ProductDetail } from '../../lib/catalog';
+import { getPriceHistoryAll, getProduct, type ProductDetail } from '../../lib/catalog';
 import { formatINR } from '../../lib/format';
 import { Markdown } from '../../lib/markdown';
 import JsonLd from '../../components/JsonLd';
@@ -69,7 +69,8 @@ const h2 = 'font-heading text-xl font-semibold text-teal-deep';
 
 export default async function ProductPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const [{ product: p, offers, similar }, history] = await Promise.all([load(slug), getPriceHistory(slug)]);
+  const [{ product: p, offers, similar }, history] = await Promise.all([load(slug), getPriceHistoryAll(slug)]);
+  const historyNow = history ? history.byRange[history.defaultRange] : undefined;
   const cat = p.category;
   const scores = (cat?.scoreConfig || [])
     .map((c) => ({ ...c, value: p.scores?.[c.key] }))
@@ -159,10 +160,17 @@ export default async function ProductPage({ params }: { params: Params }) {
         <div className="mt-4"><OfferTable offers={offers} /></div>
       </section>
 
-      {history && history.points.length >= 2 && (
+      {history && historyNow?.since && (
         <section aria-labelledby="history-h" className="mt-12">
           <h2 id="history-h" className={h2}>Price history</h2>
-          <div className="mt-4"><PriceChart history={history} /></div>
+          {historyNow.showChart ? (
+            <div className="mt-4"><PriceChart history={history} /></div>
+          ) : (
+            <p className="mt-2 text-sm text-ink-soft">
+              Tracking since {new Date(historyNow.since).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}.
+              The price graph appears after 7 days of tracking.
+            </p>
+          )}
         </section>
       )}
 

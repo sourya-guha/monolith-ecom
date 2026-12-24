@@ -159,3 +159,53 @@ export async function getCardsBySlugs(slugs: string[]): Promise<ProductCardData[
   const parts = await Promise.all(chunks.map((c) => getJson<{ items: ProductCardData[] }>(`/public/compare?ids=${encodeURIComponent(c.join(','))}`, { revalidate: 1800 })));
   return parts.flatMap((r) => (r.ok && Array.isArray(r.data.items) ? r.data.items : []));
 }
+
+// ---- v2 price history (FR-36, FR-37): per-store step series to today, ranges, badges ----
+export type PriceRange = '1m' | '3m' | '6m' | 'all';
+
+export interface PricePoint {
+  offerId: string;
+  storeId: string | null;
+  price: number;
+  inStock: boolean;
+  at: string;
+  /** The offer's current state, appended so the line runs to today. */
+  now?: boolean;
+}
+
+export interface PriceHistoryRange {
+  range: PriceRange;
+  ranges: PriceRange[];
+  since: string | null;
+  daysTracked: number;
+  showChart: boolean;
+  points: PricePoint[];
+  stores: { id: string; name: string }[];
+  min: number | null;
+  avg: number | null;
+  current: number | null;
+  lowest90d: boolean;
+  belowAvg30dPct: number | null;
+  belowAvg30dAmount: number | null;
+}
+
+export interface PriceHistoryAll {
+  defaultRange: PriceRange;
+  byRange: Partial<Record<PriceRange, PriceHistoryRange>>;
+}
+
+async function getPriceHistoryRange(slug: string, range?: PriceRange): Promise<PriceHistoryRange | null> {
+  const q = range ? `?range=${range}` : '';
+  const r = await getJson<PriceHistoryRange>(`/public/products/${encodeURIComponent(slug)}/price-history${q}`, { revalidate: 1800 });
+  return r.ok && Array.isArray(r.data.points) && Array.isArray(r.data.ranges) ? r.data : null;
+}
+
+/** Every range the history can fill, fetched on the server so the range switch works without JS (and keeps ISR). */
+export async function getPriceHistoryAll(slug: string): Promise<PriceHistoryAll | null> {
+  const first = await getPriceHistoryRange(slug);
+  if (!first) return null;
+  const byRange: PriceHistoryAll['byRange'] = { [first.range]: first };
+  const rest = await Promise.all(first.ranges.filter((r) => r !== first.range).map((r) => getPriceHistoryRange(slug, r)));
+  for (const h of rest) if (h) byRange[h.range] = h;
+  return { defaultRange: first.range, byRange };
+}

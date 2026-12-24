@@ -7,6 +7,7 @@ const Store = require('../../models/Store');
 const PriceHistory = require('../../models/PriceHistory');
 const Article = require('../../models/Article');
 const { getCache, setCache } = require('../../utils/cache');
+const { priceStats } = require('../../services/priceStats');
 
 const PAGE_SIZE = 24;
 const isId = (v) => mongoose.isValidObjectId(v) && /^[a-f0-9]{24}$/i.test(String(v));
@@ -227,19 +228,17 @@ exports.product = async (req, res, next) => {
 exports.priceHistory = async (req, res, next) => {
   try {
     const slug = String(req.params.slug).toLowerCase();
-    const data = await cached(`product:${slug}:history`, 300, async () => {
+    const range = ['1m', '3m', '6m', 'all'].includes(req.query.range) ? req.query.range : undefined;
+    const data = await cached(`product:${slug}:history:${range || 'default'}`, 300, async () => {
       const p = await Product.findOne({ slug, status: 'published' }).select('_id').lean();
       if (!p) return null;
-      const since = new Date(Date.now() - 365 * 24 * 3600 * 1000);
-      const rows = await PriceHistory.find({ productId: p._id, at: { $gte: since } }).sort({ at: 1 }).lean();
-      const prices = rows.map((r) => r.price);
-      return {
-        points: rows.map((r) => ({ offerId: r.offerId, price: r.price, at: r.at })),
-        min: prices.length ? Math.min(...prices) : null,
-        max: prices.length ? Math.max(...prices) : null,
-        avg: prices.length ? Math.round(prices.reduce((a, b) => a + b, 0) / prices.length) : null,
-        current: prices.length ? prices[prices.length - 1] : null,
-      };
+      // v2 (FR-36, FR-37): per-store step series to today, ranges, badges. Rows of offers that are no
+      // longer active are left out; old rows without storeId get it from their offer.
+      const offers = await Offer.find({ productId: p._id, status: 'active' }).select('storeId price inStock').lean();
+      const rows = await PriceHistory.find({ productId: p._id, offerId: { $in: offers.map((o) => o._id) } }).sort({ at: 1 }).lean();
+      const stats = priceStats({ rows, offers, range });
+      const stores = await Store.find({ _id: { $in: offers.map((o) => o.storeId) } }).select('name').lean();
+      return { ...stats, stores: stores.map((st) => ({ id: st._id, name: st.name })) };
     });
     if (!data) return res.status(404).json({ message: 'Product not found' });
     res.json(data);

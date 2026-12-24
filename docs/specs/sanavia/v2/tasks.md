@@ -50,7 +50,7 @@
   - **Files:** `routes/admin.routes.js`, new `controllers/admin/jobs.controller.js`, `controllers/admin/offers.controller.js`; frontend `app/admin/page.tsx` (card), new `app/admin/prices/page.tsx` (anomaly queue).
   - **Do:** endpoints from design §3 (`/jobs/:job/runs`, `/jobs/:job/run` → 202/409, `/price-anomalies`, `/system/db-size`). Dashboard card: last run time, status, counts, DB size with a warning at 400 MB, Run now button. Anomaly page: old vs new price, store link, approve / reject.
   - **Verify:** supertest: 401 without a token; 202 then 409 on a double run; approving an anomaly applies the price and writes one PriceHistory row.
-- [ ] **T8.6 Price graph upgrade.** (FR-36)
+- [x] **T8.6 Price graph upgrade.** (FR-36)
   - **Files:** `controllers/public/catalog.controller.js` (history `range`, `stores`, `inStock`, fill `storeId` for old rows), `frontend/app/lib/catalog.ts`, `frontend/app/components/product/PriceChart.tsx`, `frontend/app/p/[slug]/page.tsx`.
   - **Do:** step series per store extended to today; default line = lowest in-stock; By store toggle; range links 1M/3M/6M/All shown only when history covers them; shaded out-of-stock bands; "Tracking since <date>" below 7 days.
   - **Verify:** local product with seeded history of 120 days renders all ranges; a product with 3 days shows "Tracking since"; works with JS disabled (range links).
