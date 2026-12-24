@@ -78,7 +78,7 @@
   - **Files:** `controllers/public/catalog.controller.js`, `routes/public.routes.js`.
   - **Do:** `GET /categories/tree`; `/categories/:slug` returns `kind`, `parent`, `children`, hidden → 404; group listing endpoint returns top products across child types.
   - **Verify:** supertest for each; hidden type → 404; Tier 2 group flagged `tier:2`.
-- [ ] **T9.5 Mega menu and footer.** (FR-43, FR-47)
+- [x] **T9.5 Mega menu and footer.** (FR-43, FR-47)
   - **Files:** `frontend/app/lib/categories.ts`, `components/Header.tsx`, `components/HeaderClient.tsx`, `components/Footer.tsx`.
   - **Verify:** desktop shows groups with ≤ 5 types each and "See all"; mobile accordion; Esc and keyboard navigation work; nothing hidden appears.
 - [ ] **T9.6 Group page, breadcrumbs, index rules.** (FR-44 to FR-46)

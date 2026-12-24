@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Logo from './Logo';
-import { getNavCategories } from '../lib/categories';
+import { getNavTree } from '../lib/categories';
 
 const LEGAL = [
   { label: 'About', href: '/about' },
@@ -12,7 +12,9 @@ const LEGAL = [
 ];
 
 export async function Footer() {
-  const categories = await getNavCategories();
+  // Footer lists the visible groups (FR-47); types without a group only on databases not seeded with the tree.
+  const tree = await getNavTree();
+  const categories = [...tree.groups.filter((g) => g.tier !== 2), ...tree.ungrouped];
   return (
     <footer className="mt-20 bg-teal-deep text-cream">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">

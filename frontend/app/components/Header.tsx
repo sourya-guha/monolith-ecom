@@ -1,7 +1,7 @@
-import { getNavCategories } from '../lib/categories';
+import { getNavTree } from '../lib/categories';
 import HeaderClient from './HeaderClient';
 
 export default async function Header() {
-  const categories = await getNavCategories();
-  return <HeaderClient categories={categories} />;
+  const tree = await getNavTree();
+  return <HeaderClient tree={tree} />;
 }
