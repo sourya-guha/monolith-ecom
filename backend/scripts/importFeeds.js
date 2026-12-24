@@ -31,6 +31,15 @@ async function main() {
     }
   }
   console.log(`\n${commit ? 'Done' : 'Dry run'}: ${JSON.stringify(totals)}${commit ? '' : '. Re-run with --commit to import.'}`);
+  if (commit) await afterImport();
+}
+
+// Category visibility + thin-page flags follow the new products (design W8).
+async function afterImport() {
+  const { recomputeVisibility, recomputeIndexable } = require('../services/categoryTree');
+  const { invalidateCatalog } = require('../utils/cache');
+  console.log(`Visibility: ${JSON.stringify(await recomputeVisibility())}, indexable: ${JSON.stringify(await recomputeIndexable())}`);
+  await invalidateCatalog();
 }
 
 main()

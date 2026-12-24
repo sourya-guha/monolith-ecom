@@ -34,6 +34,27 @@ const categorySchema = new mongoose.Schema({
   goals: [String],
   active: { type: Boolean, default: true },
   order: { type: Number, default: 0 },
+  // v2 category tree (W8, FR-40 to FR-46). Groups hold types; products belong to types only.
+  kind: { type: String, enum: ['group', 'type'], default: 'type' },
+  tier: { type: Number, enum: [1, 2], default: 1 }, // 2 = noindex, labelled section
+  // Computed by services/categoryTree.js#recomputeVisibility (never set by hand).
+  visible: { type: Boolean }, // unset = never computed yet: treated as visible (public queries use $ne:false)
+  productCount: { type: Number, default: 0 }, // published products (type) or sum of visible types (group)
+  minPrice: { type: Number, default: null }, // lowest lowestPrice in the type, for "from ₹X"
+  scoring: {
+    status: { type: String, enum: ['none', 'draft', 'approved'], default: 'none' },
+    sheet: String, // repo path of the scoring sheet
+    approvedAt: Date,
+  },
+  picks: [{
+    _id: false,
+    key: { type: String, required: true },
+    label: String,
+    rank: { type: String, enum: ['score', 'value', 'quality', 'popularity'], default: 'score' },
+    filter: { type: mongoose.Schema.Types.Mixed, default: undefined }, // spec equality, e.g. { proteinSource: ['pea'] }
+  }],
 }, { timestamps: true });
+
+categorySchema.index({ parentId: 1, order: 1 });
 
 module.exports = mongoose.model('Category', categorySchema);

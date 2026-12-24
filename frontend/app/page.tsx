@@ -10,6 +10,8 @@ import ProductCard from './components/ProductCard';
 import { ChipLink, ChipRow } from './components/Chips';
 import JsonLd from './components/JsonLd';
 import { organizationLd, websiteLd } from './lib/seo';
+import { getNavTree } from './lib/categories';
+import { formatINR } from './lib/format';
 
 import type { Metadata } from 'next';
 
@@ -63,10 +65,13 @@ const BUDGETS = [
 ];
 
 export default async function HomePage() {
-  const [products, articles] = await Promise.all([
+  const [products, articles, tree] = await Promise.all([
     fetchItems<ProductCardData>('/public/products?sort=score'),
     fetchItems<ArticleCard>('/public/articles'),
+    getNavTree(),
   ]);
+  // Homepage tiles show the visible Tier 1 groups (FR-47).
+  const groupTiles = tree.groups.filter((g) => g.tier !== 2);
   const top = products.slice(0, 8);
   const guides = articles.slice(0, 3);
 
@@ -100,6 +105,28 @@ export default async function HomePage() {
           </form>
         </div>
       </section>
+
+      {groupTiles.length > 0 && (
+        <section aria-labelledby="groups-h" className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+          <h2 id="groups-h" className="font-heading text-2xl font-semibold text-teal-deep">Browse categories</h2>
+          <ul className="mt-6 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-4">
+            {groupTiles.map((g) => (
+              <li key={g.slug}>
+                <Link
+                  href={`/c/${g.slug}`}
+                  className="flex h-full flex-col gap-2 rounded-2xl border border-teal-deep/10 bg-white p-5 shadow-soft transition-shadow hover:shadow-lift"
+                >
+                  <span className="font-semibold text-ink">{g.name}</span>
+                  <span className="text-sm text-ink-soft">{g.types.slice(0, 3).map((t) => t.name).join(', ')}{g.types.length > 3 ? ' and more' : ''}</span>
+                  <span className="mt-auto text-xs text-ink-soft tabular-nums">
+                    {g.productCount ?? 0} products{g.minPrice != null ? ` · from ${formatINR(g.minPrice)}` : ''}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="goals-h" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <h2 id="goals-h" className="font-heading text-2xl font-semibold text-teal-deep">Shop by goal</h2>

@@ -11,4 +11,8 @@ router.get('/articles', c.articles);
 router.get('/articles/:slug', c.article);
 router.get('/sitemap-data', c.sitemapData);
 
+// v2 category tree (W8). '/categories/tree' must come before '/categories/:slug'.
+router.get('/categories/tree', c.categoryTree);
+router.get('/categories/:slug', c.categoryDetail);
+
 module.exports = router;

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { AlertTriangle, Check, Search, X } from 'lucide-react';
+import CategoryOptions from '../../components/CategoryOptions';
 import {
   adminApi,
   AppApiError,
@@ -246,7 +247,7 @@ export default function QuickAddLink({ productId, onSaved }: Props) {
                 <input className={field} placeholder="Brand" value={np.brand} onChange={(e) => setNp({ ...np, brand: e.target.value })} />
                 <select className="select select-bordered select-sm w-full" value={np.categoryId} onChange={(e) => setNp({ ...np, categoryId: e.target.value })}>
                   <option value="">Category *</option>
-                  {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+                  <CategoryOptions categories={categories} valueKey="_id" />
                 </select>
                 <input className={field} placeholder="Image URL" value={np.image} onChange={(e) => setNp({ ...np, image: e.target.value })} />
               </div>

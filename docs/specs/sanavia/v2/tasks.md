@@ -64,30 +64,30 @@
 
 ## Phase 9: Category groups (workstream B)
 
-- [ ] **T9.1 Category model fields.** (FR-40)
+- [x] **T9.1 Category model fields.** (FR-40)
   - **Files:** `models/Category.js` (+`kind`, `tier`, `visible`, `productCount`, `minPrice`, `scoring`, `picks`, `scoreConfig.method/params/source`), `models/Product.js` (+`indexable`).
   - **Verify:** existing tests pass; existing categories load with `kind:'type'`, `tier:1`.
-- [ ] **T9.2 Category tree data and seed script.** (FR-41, design W8)
+- [x] **T9.2 Category tree data and seed script.** (FR-41, design W8)
   - **Files:** new `backend/seed/categoryTree.js` (from `category-tiers.md`, duplicates merged: Calcium + D3, Magnesium Glycinate, Iron & Folate, Ice Packs), new `scripts/seedCategoryTree.js`, new `test/categoryTree.test.js`.
   - **Do:** upsert by slug; existing 16 types re-parented (Smart Scale → Home Health Devices); never delete, rename or overwrite intro/specFields/scoreConfig. Dry run by default.
   - **Verify:** running the seed twice: the second run reports 0 changes. Dry run against the local database lists 22 groups and every type.
-- [ ] **T9.3 Visibility and thin-page rules.** (FR-42, FR-46)
+- [x] **T9.3 Visibility and thin-page rules.** (FR-42, FR-46)
   - **Files:** new `services/categoryTree.js`, `cron/jobs/nightlyRecompute.js`, `services/feeds/refresh.js` and the importer (call it after runs), `services/pricing.js` (`indexable`).
   - **Verify:** tests: 4 products → type hidden; 5 → visible; group visible iff a type is; product with no summary and 2 specs → `indexable:false`.
-- [ ] **T9.4 Public APIs.**
+- [x] **T9.4 Public APIs.**
   - **Files:** `controllers/public/catalog.controller.js`, `routes/public.routes.js`.
   - **Do:** `GET /categories/tree`; `/categories/:slug` returns `kind`, `parent`, `children`, hidden → 404; group listing endpoint returns top products across child types.
   - **Verify:** supertest for each; hidden type → 404; Tier 2 group flagged `tier:2`.
-- [ ] **T9.5 Mega menu and footer.** (FR-43, FR-47)
+- [x] **T9.5 Mega menu and footer.** (FR-43, FR-47)
   - **Files:** `frontend/app/lib/categories.ts`, `components/Header.tsx`, `components/HeaderClient.tsx`, `components/Footer.tsx`.
   - **Verify:** desktop shows groups with ≤ 5 types each and "See all"; mobile accordion; Esc and keyboard navigation work; nothing hidden appears.
-- [ ] **T9.6 Group page, breadcrumbs, index rules.** (FR-44 to FR-46)
+- [x] **T9.6 Group page, breadcrumbs, index rules.** (FR-44 to FR-46)
   - **Files:** `frontend/app/c/[slug]/page.tsx` (+ `GroupPage`, `TypePage` components), `lib/seo.ts` (BreadcrumbList), `app/sitemap.ts`, `app/p/[slug]/page.tsx` (noindex when `!indexable`).
   - **Verify:** group page renders type cards with counts and "from ₹X"; type page breadcrumb Home › Group › Type; Tier 2 page has `noindex`; sitemap has no hidden types, no Tier 2 and no thin products.
-- [ ] **T9.7 Homepage tiles, finder and admin pickers.** (FR-47)
+- [x] **T9.7 Homepage tiles, finder and admin pickers.** (FR-47)
   - **Files:** `app/page.tsx`, `components/finder/FinderView.tsx`, `app/admin/components/ProductForm.tsx`, `app/admin/components/QuickAddLink.tsx`.
   - **Verify:** homepage shows groups; the admin product form cannot pick a group; finder category filter is grouped.
-- [ ] **T9.8 Importer uses type slugs from the tree.** (FR-48)
+- [x] **T9.8 Importer uses type slugs from the tree.** (FR-48)
   - **Files:** `services/feeds/classify.js`, `test/feeds.test.js`.
   - **Verify:** dry run of `scripts/importFeeds.js` shows the same or more products than before, each mapped to an existing type slug; no Tier 2 product is selected.
 - [ ] **T9.9 Phase 9 QA and go-live.**
