@@ -4,6 +4,7 @@ const assert = require('node:assert');
 process.env.CUELINKS_API_KEY = 'secret-test-key';
 const cl = require('../services/cuelinks');
 cl._opts.backoffMs = 1;
+delete process.env.CUELINKS_CHANNEL_ID; // a value from the local .env must not leak into request bodies
 
 const realFetch = global.fetch;
 let calls;
@@ -51,6 +52,22 @@ test('convertLink maps response', async () => {
   assert.deepStrictEqual(r, { trackingUrl: 'https://linksredirect.com/?x', shortUrl: 's', affiliated: true, campaign: { id: 1 } });
   assert.deepStrictEqual(JSON.parse(calls[0].init.body), { url: 'https://a.com/p', subid: 'abc' });
   assert.strictEqual(calls[0].init.method, 'POST');
+});
+
+test('convertLink sends channel_id when CUELINKS_CHANNEL_ID is set', async () => {
+  const saved = process.env.CUELINKS_CHANNEL_ID;
+  try {
+    process.env.CUELINKS_CHANNEL_ID = ' 344872 ';
+    stub(resp(200, { data: { tracking_url: 'https://linksredirect.com/?cid=344872', affiliated: true } }));
+    await cl.convertLink('https://a.com/p');
+    assert.deepStrictEqual(JSON.parse(calls[0].init.body), { url: 'https://a.com/p', channel_id: 344872 });
+
+    process.env.CUELINKS_CHANNEL_ID = 'not-a-number';
+    await cl.convertLink('https://a.com/p');
+    assert.deepStrictEqual(JSON.parse(calls[1].init.body), { url: 'https://a.com/p' });
+  } finally {
+    if (saved === undefined) delete process.env.CUELINKS_CHANNEL_ID; else process.env.CUELINKS_CHANNEL_ID = saved;
+  }
 });
 
 test('convertLink not affiliated', async () => {

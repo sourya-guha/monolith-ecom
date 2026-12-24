@@ -62,8 +62,17 @@ const ping = () => request('GET', '/ping');
 const listCampaigns = ({ page = 1 } = {}) =>
   request('GET', '/campaigns', { query: { country_id: INDIA, page } });
 
+// Cuelinks channel (website) the tracking link is credited to. Without it, Cuelinks uses the
+// account's default channel. Set CUELINKS_CHANNEL_ID to the Sanavia channel.
+const channelId = () => {
+  const id = String(process.env.CUELINKS_CHANNEL_ID || '').trim();
+  return /^\d+$/.test(id) ? Number(id) : null;
+};
+
 async function convertLink(url, { subid } = {}) {
-  const json = await request('POST', '/links/convert', { body: { url, ...(subid ? { subid } : {}) } });
+  const channel = channelId();
+  const body = { url, ...(subid ? { subid } : {}), ...(channel ? { channel_id: channel } : {}) };
+  const json = await request('POST', '/links/convert', { body });
   const d = json.data || json;
   return {
     trackingUrl: d.tracking_url ?? null,
@@ -79,4 +88,4 @@ const listTransactions = ({ updatedSince, page = 1 } = {}) =>
 const requestAccess = (campaignId) =>
   request('POST', `/campaigns/${encodeURIComponent(campaignId)}/request_access`, { body: {} });
 
-module.exports = { ping, listCampaigns, convertLink, listTransactions, requestAccess, CuelinksError, _opts: opts };
+module.exports = { ping, listCampaigns, convertLink, listTransactions, requestAccess, channelId, CuelinksError, _opts: opts };

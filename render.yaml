@@ -17,6 +17,8 @@ services:
         sync: false
       - key: CUELINKS_API_KEY
         sync: false
+      - key: CUELINKS_CHANNEL_ID
+        sync: false
       - key: IP_HASH_SALT
         sync: false
       - key: ADMIN_EMAIL
