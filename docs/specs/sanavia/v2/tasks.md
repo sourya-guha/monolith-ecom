@@ -96,7 +96,7 @@
 
 ## Phase 10: Facts and scoring formulas (workstream C1, C2)
 
-- [ ] **T10.0 Protein evidence library.** (spec C0, design W9)
+- [x] **T10.0 Protein evidence library.** *(done 2026-12-24, Agent C: 19 sources, E1 7 · E2 4 · E2-p 4 · E4 4; gaps G1–G9 flagged)* (spec C0, design W9)
   - **Files:** new `docs/specs/sanavia/v2/evidence/protein-powder.md`.
   - **Do:** research the open internet for the most trusted sources (E1–E3 first) on: protein needs for adults (ICMR-NIN), protein quality by source (FAO/WHO PDCAAS / DIAAS data for whey, casein, egg, soy, pea, rice, blends, yeast/fungal protein), label rules (FSSAI), evidence on supplement label accuracy and contamination, independent certification schemes. Fetch every URL, record title, publisher, level, accessed date and a short quote of the passage it supports. Mark gaps and weak evidence plainly.
   - **Verify:** every row has a URL that was opened successfully; ≥ 2 E1 and ≥ 2 E2 sources; no brand, store, forum or AI-summary source.
