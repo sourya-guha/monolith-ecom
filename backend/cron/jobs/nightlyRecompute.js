@@ -3,6 +3,7 @@ const Offer = require('../../models/Offer');
 const Product = require('../../models/Product');
 const { recomputeProduct } = require('../../services/pricing');
 const { recomputeCategoryScores } = require('../../services/scoring');
+const { recomputeVisibility, recomputeIndexable } = require('../../services/categoryTree');
 const { invalidateCatalog } = require('../../utils/cache');
 const { withLock } = require('../../utils/lock');
 
@@ -26,8 +27,12 @@ async function runRecompute(now = new Date()) {
   let scored = 0;
   for (const id of categoryIds) scored += await recomputeCategoryScores(id);
 
+  // 3. Category visibility (FR-42) and the thin-page rule (FR-46).
+  const visibility = await recomputeVisibility();
+  const indexable = await recomputeIndexable();
+
   await invalidateCatalog();
-  const summary = { staleOffers: stale.modifiedCount, products: products.length, categories: categoryIds.length, scored, ms: Date.now() - started };
+  const summary = { staleOffers: stale.modifiedCount, products: products.length, categories: categoryIds.length, scored, visibility, indexable, ms: Date.now() - started };
   console.info('[nightlyRecompute]', JSON.stringify(summary));
   return summary;
 }

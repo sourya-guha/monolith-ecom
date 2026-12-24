@@ -73,7 +73,14 @@ if (require.main === module) {
   const commit = process.argv.includes('--commit');
   mongoose.connect(process.env.MONGO_URI)
     .then(() => seedTree({ commit }))
-    .then((r) => printReport(r))
+    .then(async (r) => {
+      printReport(r);
+      if (!commit) return;
+      // New groups/types start hidden until they have products (FR-42).
+      const { recomputeVisibility, recomputeIndexable } = require('../services/categoryTree');
+      console.log(`Visibility: ${JSON.stringify(await recomputeVisibility())}, indexable: ${JSON.stringify(await recomputeIndexable())}`);
+      await require('../utils/cache').invalidateCatalog();
+    })
     .catch((e) => { console.error('Failed:', e.message); process.exitCode = 1; })
     .finally(() => mongoose.disconnect());
 }

@@ -71,7 +71,7 @@
   - **Files:** new `backend/seed/categoryTree.js` (from `category-tiers.md`, duplicates merged: Calcium + D3, Magnesium Glycinate, Iron & Folate, Ice Packs), new `scripts/seedCategoryTree.js`, new `test/categoryTree.test.js`.
   - **Do:** upsert by slug; existing 16 types re-parented (Smart Scale → Home Health Devices); never delete, rename or overwrite intro/specFields/scoreConfig. Dry run by default.
   - **Verify:** running the seed twice: the second run reports 0 changes. Dry run against the local database lists 22 groups and every type.
-- [ ] **T9.3 Visibility and thin-page rules.** (FR-42, FR-46)
+- [x] **T9.3 Visibility and thin-page rules.** (FR-42, FR-46)
   - **Files:** new `services/categoryTree.js`, `cron/jobs/nightlyRecompute.js`, `services/feeds/refresh.js` and the importer (call it after runs), `services/pricing.js` (`indexable`).
   - **Verify:** tests: 4 products → type hidden; 5 → visible; group visible iff a type is; product with no summary and 2 specs → `indexable:false`.
 - [ ] **T9.4 Public APIs.**
