@@ -67,7 +67,7 @@
 - [x] **T9.1 Category model fields.** (FR-40)
   - **Files:** `models/Category.js` (+`kind`, `tier`, `visible`, `productCount`, `minPrice`, `scoring`, `picks`, `scoreConfig.method/params/source`), `models/Product.js` (+`indexable`).
   - **Verify:** existing tests pass; existing categories load with `kind:'type'`, `tier:1`.
-- [ ] **T9.2 Category tree data and seed script.** (FR-41, design W8)
+- [x] **T9.2 Category tree data and seed script.** (FR-41, design W8)
   - **Files:** new `backend/seed/categoryTree.js` (from `category-tiers.md`, duplicates merged: Calcium + D3, Magnesium Glycinate, Iron & Folate, Ice Packs), new `scripts/seedCategoryTree.js`, new `test/categoryTree.test.js`.
   - **Do:** upsert by slug; existing 16 types re-parented (Smart Scale → Home Health Devices); never delete, rename or overwrite intro/specFields/scoreConfig. Dry run by default.
   - **Verify:** running the seed twice: the second run reports 0 changes. Dry run against the local database lists 22 groups and every type.
