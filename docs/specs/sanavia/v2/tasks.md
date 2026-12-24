@@ -74,7 +74,7 @@
 - [x] **T9.3 Visibility and thin-page rules.** (FR-42, FR-46)
   - **Files:** new `services/categoryTree.js`, `cron/jobs/nightlyRecompute.js`, `services/feeds/refresh.js` and the importer (call it after runs), `services/pricing.js` (`indexable`).
   - **Verify:** tests: 4 products → type hidden; 5 → visible; group visible iff a type is; product with no summary and 2 specs → `indexable:false`.
-- [ ] **T9.4 Public APIs.**
+- [x] **T9.4 Public APIs.**
   - **Files:** `controllers/public/catalog.controller.js`, `routes/public.routes.js`.
   - **Do:** `GET /categories/tree`; `/categories/:slug` returns `kind`, `parent`, `children`, hidden → 404; group listing endpoint returns top products across child types.
   - **Verify:** supertest for each; hidden type → 404; Tier 2 group flagged `tier:2`.

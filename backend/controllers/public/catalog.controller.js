@@ -30,7 +30,7 @@ async function cached(key, ttl, build) {
 exports.categories = async (req, res, next) => {
   try {
     const data = await cached('listing:categories', 300, async () => {
-      const all = await Category.find({ active: true }).sort({ order: 1, name: 1 }).lean();
+      const all = await Category.find({ active: true, visible: { $ne: false } }).sort({ order: 1, name: 1 }).lean();
       const byId = new Map(all.map((c) => [String(c._id), { ...c, children: [] }]));
       const roots = [];
       for (const c of byId.values()) {
@@ -57,9 +57,9 @@ exports.stores = async (req, res, next) => {
 
 // ---- Listing ----
 async function categoryIds(slug) {
-  const cat = await Category.findOne({ slug: String(slug).toLowerCase(), active: true }).lean();
+  const cat = await Category.findOne({ slug: String(slug).toLowerCase(), active: true, visible: { $ne: false } }).lean();
   if (!cat) return null;
-  const kids = await Category.find({ parentId: cat._id }).distinct('_id');
+  const kids = await Category.find({ parentId: cat._id, active: true, visible: { $ne: false } }).distinct('_id');
   return [cat._id, ...kids];
 }
 
@@ -309,10 +309,83 @@ exports.sitemapData = async (req, res, next) => {
     const data = await cached('sitemap:data', 300, async () => {
       const pick = (m, f) => m.find(f).select('slug updatedAt').lean();
       const [products, categories, articles] = await Promise.all([
-        pick(Product, { status: 'published' }), pick(Category, { active: true }), pick(Article, { status: 'published' }),
+        // W8: indexable products only, visible Tier 1 categories only.
+        pick(Product, { status: 'published', indexable: { $ne: false } }),
+        pick(Category, { active: true, visible: { $ne: false }, tier: { $ne: 2 } }),
+        pick(Article, { status: 'published' }),
       ]);
       return { products, categories, articles };
     });
+    res.json(data);
+  } catch (err) { next(err); }
+};
+
+// ---- Category tree (v2, design W8 / §3) ----
+// Hidden (visible:false) or inactive categories are never served. `visible` unset = not computed yet = shown.
+const SHOWN = { active: true, visible: { $ne: false } };
+const navType = (c) => ({ name: c.name, slug: c.slug, productCount: c.productCount || 0, minPrice: c.minPrice ?? null });
+const byCountThenOrder = (a, b) => (b.productCount || 0) - (a.productCount || 0) || (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name);
+
+// GET /categories/tree → visible groups (by order, then product count) with their visible types (largest first).
+// `ungrouped` holds visible types without a group (databases not seeded with the tree yet).
+exports.categoryTree = async (req, res, next) => {
+  try {
+    const data = await cached('listing:categories:tree', 300, async () => {
+      const all = await Category.find(SHOWN).select('name slug kind tier parentId order productCount minPrice icon').lean();
+      const groups = all.filter((c) => c.kind === 'group');
+      const types = all.filter((c) => c.kind !== 'group');
+      const groupIds = new Set(groups.map((g) => String(g._id)));
+      const items = groups.map((g) => ({
+        name: g.name, slug: g.slug, tier: g.tier || 1, icon: g.icon || null, order: g.order || 0,
+        productCount: g.productCount || 0, minPrice: g.minPrice ?? null,
+        types: types.filter((t) => String(t.parentId) === String(g._id)).sort(byCountThenOrder).map(navType),
+      })).filter((g) => g.types.length)
+        .sort((a, b) => a.order - b.order || b.productCount - a.productCount)
+        .map(({ order, ...g }) => g);
+      const ungrouped = types.filter((t) => !t.parentId || !groupIds.has(String(t.parentId))).sort(byCountThenOrder).map(navType);
+      return { groups: items, ungrouped };
+    });
+    res.json(data);
+  } catch (err) { next(err); }
+};
+
+// GET /categories/:slug → the category with kind, tier, parent and (groups) children, top products, guides, picks.
+exports.categoryDetail = async (req, res, next) => {
+  try {
+    const slug = String(req.params.slug).toLowerCase();
+    const data = await cached(`listing:category:${slug}`, 300, async () => {
+      const c = await Category.findOne({ slug, ...SHOWN }).lean();
+      if (!c) return null;
+      const kind = c.kind === 'group' ? 'group' : 'type';
+      const parent = c.parentId
+        ? await Category.findOne({ _id: c.parentId, ...SHOWN }).select('name slug tier').lean() : null;
+      // A type is Tier 2 when it or its group is (FR-46).
+      const tier = Math.max(c.tier || 1, (parent && parent.tier) || 1);
+
+      let children = [];
+      let topProducts = [];
+      let typeIds = [c._id];
+      if (kind === 'group') {
+        const kids = (await Category.find({ parentId: c._id, kind: { $ne: 'group' }, ...SHOWN })
+          .select('name slug order productCount minPrice icon').lean()).sort(byCountThenOrder);
+        typeIds = kids.map((k) => k._id);
+        const picks = await Promise.all(kids.map((k) => Product.findOne({ categoryId: k._id, status: 'published' })
+          .sort({ sanaviaScore: -1, _id: 1 }).lean()));
+        const pickCards = await toCards(picks.filter(Boolean));
+        const cardByCat = new Map(picks.filter(Boolean).map((p, i) => [String(p.categoryId), pickCards[i]]));
+        children = kids.map((k) => ({ ...navType(k), icon: k.icon || null, topPick: cardByCat.get(String(k._id)) || null }));
+        topProducts = await toCards(await Product.find({ categoryId: { $in: typeIds }, status: 'published' })
+          .sort({ sanaviaScore: -1, _id: 1 }).limit(8).lean());
+      }
+      const guides = await Article.find({ status: 'published', categoryId: { $in: typeIds } })
+        .select('title slug excerpt cover publishedAt updatedAt categoryId').sort({ publishedAt: -1 }).limit(6).lean();
+      const { __v, ...rest } = c;
+      return {
+        category: { ...rest, kind, tier, parent: parent ? { name: parent.name, slug: parent.slug, tier: parent.tier || 1 } : null },
+        children, topProducts, guides, picks: c.picks || [],
+      };
+    });
+    if (!data) return res.status(404).json({ message: 'Category not found' });
     res.json(data);
   } catch (err) { next(err); }
 };
