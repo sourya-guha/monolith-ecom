@@ -42,7 +42,7 @@
   - **Files:** new `services/feeds/stores.js` (FEED_STORES moved from `scripts/importFeeds.js`), new `services/feeds/refresh.js`, new `test/priceRefresh.test.js`.
   - **Do:** implement W7 exactly: variant matching from `storeUrl`, no re-picking, 70% anomaly → `pendingPrice`, missing ×3 → `gone`, reactivation of `stale` and `gone`, store retry once, partial fetch = failed, `recomputeProduct` for touched products, cache invalidation and revalidation. Returns the summary object.
   - **Verify:** the fixture tests in design §6 all pass. No call to `cuelinks.js` (assert with a stub that throws).
-- [ ] **T8.4 Cron job, lock and run log.** (FR-35)
+- [x] **T8.4 Cron job, lock and run log.** (FR-35)
   - **Files:** new `cron/jobs/priceRefresh.js`, `cron/scheduler.js` (03:30 IST), `utils/lock.js` (reuse).
   - **Do:** wrap the service in `withLock('lock:priceRefresh', 1800)`, write a JobRun (`trigger:'cron'|'admin'`, status `ok|partial|failed`), add `dbSizeMB` from `db.stats()`.
   - **Verify:** `node -e` one-off run against the **local** database prints the summary and creates one JobRun; a second concurrent run reports "skipped: lock held".
