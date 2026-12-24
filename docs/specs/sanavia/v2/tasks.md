@@ -64,7 +64,7 @@
 
 ## Phase 9: Category groups (workstream B)
 
-- [ ] **T9.1 Category model fields.** (FR-40)
+- [x] **T9.1 Category model fields.** (FR-40)
   - **Files:** `models/Category.js` (+`kind`, `tier`, `visible`, `productCount`, `minPrice`, `scoring`, `picks`, `scoreConfig.method/params/source`), `models/Product.js` (+`indexable`).
   - **Verify:** existing tests pass; existing categories load with `kind:'type'`, `tier:1`.
 - [ ] **T9.2 Category tree data and seed script.** (FR-41, design W8)

@@ -31,6 +31,8 @@ const productSchema = new mongoose.Schema({
   valueMetric: Number,
   status: { type: String, enum: ['draft', 'published'], default: 'draft' },
   publishedAt: Date,
+  // Computed (FR-46 thin-page rule, services/categoryTree.js#recomputeIndexable): false → noindex, not in sitemap.
+  indexable: { type: Boolean, default: true },
 }, { timestamps: true });
 
 productSchema.index({ categoryId: 1, status: 1, lowestPrice: 1 });
