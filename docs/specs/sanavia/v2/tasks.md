@@ -31,7 +31,7 @@
 - [x] **T8.0 Housekeeping.** *(done 2026-12-24)*
   - **Do:** create branch `phase-2` from `main`. Commit `docs/specs/sanavia/v2/*`, `category-tiers.md`, `category-map.md`. Point `.claude/commands/next-task.md` at `docs/specs/sanavia/v2/tasks.md` and branch `phase-2`.
   - **Verify:** `git log -1 --stat` shows the docs; `/next-task` picks T8.1.
-- [ ] **T8.1 Model fields.** (FR-31, FR-32, FR-33)
+- [x] **T8.1 Model fields.** (FR-31, FR-32, FR-33)
   - **Files:** `models/PriceHistory.js` (+`storeId`, `inStock` default true), `models/Offer.js` (+`missingCount` default 0, `pendingPrice` default null, `inactiveReason` + `'gone'`), new `models/JobRun.js` (TTL 180 days).
   - **Verify:** existing tests pass; a JobRun saves and its TTL index exists.
 - [ ] **T8.2 One price-history writer.** (FR-31)

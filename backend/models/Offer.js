@@ -11,8 +11,16 @@ const offerSchema = new mongoose.Schema({
   inStock: { type: Boolean, default: true },
   currency: { type: String, default: 'INR' },
   status: { type: String, enum: ['active', 'inactive', 'stale'], default: 'inactive' },
-  // why an inactive offer is inactive; only 'store' ones are auto-reactivated by the campaign sync
-  inactiveReason: { type: String, enum: ['manual', 'store', 'unaffiliated', null], default: null },
+  // why an inactive offer is inactive; only 'store' ones are auto-reactivated by the campaign sync,
+  // 'gone' ones (missing from the store feed 3 runs in a row) by the price refresh when they reappear
+  inactiveReason: { type: String, enum: ['manual', 'store', 'unaffiliated', 'gone', null], default: null },
+  // consecutive successful feed fetches that lacked this offer (FR-33)
+  missingCount: { type: Number, default: 0 },
+  // a >70% price jump waiting for an admin (FR-32); the offer keeps its old price meanwhile
+  pendingPrice: {
+    type: new mongoose.Schema({ price: Number, mrp: Number, inStock: Boolean, seenAt: Date }, { _id: false }),
+    default: null,
+  },
   lastCheckedAt: Date,
   source: { type: String, enum: ['manual', 'import', 'feed'], default: 'manual' },
 }, { timestamps: true });
