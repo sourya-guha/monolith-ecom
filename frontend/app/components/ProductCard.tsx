@@ -7,6 +7,7 @@ import type { ProductCardData } from '../lib/types';
 import { formatINR } from '../lib/format';
 import { goUrl, SPONSORED_REL } from '../lib/links';
 import { useCompare, useWishlist } from '../lib/storage';
+import PriceBadge from './PriceBadge';
 import ScoreBadge from './ScoreBadge';
 import ValueMetricChip from './ValueMetricChip';
 
@@ -81,6 +82,7 @@ export default function ProductCard({ product: p }: { product: ProductCardData }
               <span className="text-xl font-semibold text-ink">{formatINR(p.lowestPrice)}</span>
               {hasDiscount && <s className="ml-2 text-sm text-ink-soft">{formatINR(p.mrp as number)}</s>}
               {p.store && <p className="text-xs text-score-green">Lowest at {p.store.name}</p>}
+              <PriceBadge badge={p.priceBadge} className="mt-1.5" />
             </div>
           ) : (
             <p className="text-sm text-ink-soft">Price unavailable</p>

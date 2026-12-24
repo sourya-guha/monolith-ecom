@@ -54,7 +54,7 @@
   - **Files:** `controllers/public/catalog.controller.js` (history `range`, `stores`, `inStock`, fill `storeId` for old rows), `frontend/app/lib/catalog.ts`, `frontend/app/components/product/PriceChart.tsx`, `frontend/app/p/[slug]/page.tsx`.
   - **Do:** step series per store extended to today; default line = lowest in-stock; By store toggle; range links 1M/3M/6M/All shown only when history covers them; shaded out-of-stock bands; "Tracking since <date>" below 7 days.
   - **Verify:** local product with seeded history of 120 days renders all ranges; a product with 3 days shows "Tracking since"; works with JS disabled (range links).
-- [ ] **T8.7 Price badges.** (FR-37)
+- [x] **T8.7 Price badges.** (FR-37)
   - **Files:** history API (add `lowest90d`, `belowAvg30dPct`), new `frontend/app/components/PriceBadge.tsx`, `ProductCard`, product page.
   - **Verify:** unit tests: 89 days of history → no "Lowest in 90 days"; 4% below average → no badge; 6% below with 30+ days → badge. No badge text mentions MRP.
 - [ ] **T8.8 Phase 8 QA and go-live.**

@@ -7,7 +7,7 @@ const Store = require('../../models/Store');
 const PriceHistory = require('../../models/PriceHistory');
 const Article = require('../../models/Article');
 const { getCache, setCache } = require('../../utils/cache');
-const { priceStats } = require('../../services/priceStats');
+const { priceStats, priceBadges } = require('../../services/priceStats');
 
 const PAGE_SIZE = 24;
 const isId = (v) => mongoose.isValidObjectId(v) && /^[a-f0-9]{24}$/i.test(String(v));
@@ -124,6 +124,7 @@ async function toCards(products) {
   const offers = await Offer.find({ _id: { $in: products.map((p) => p.lowestOfferId).filter(Boolean) } })
     .populate('storeId', 'name slug logo').lean();
   const offerMap = new Map(offers.map((o) => [String(o._id), o]));
+  const badges = await priceBadgesFor(products);
   return products.map((p) => {
     const cat = catMap.get(String(p.categoryId));
     const o = p.lowestOfferId && offerMap.get(String(p.lowestOfferId));
@@ -140,6 +141,7 @@ async function toCards(products) {
       mrp: o?.mrp ?? null,
       store: o && o.storeId ? { name: o.storeId.name, slug: o.storeId.slug, logo: o.storeId.logo } : null,
       goUrl: o ? goUrl(o._id) : null,
+      priceBadge: badges.get(String(p._id)) || null,
     };
   });
 }
@@ -315,3 +317,22 @@ exports.sitemapData = async (req, res, next) => {
     res.json(data);
   } catch (err) { next(err); }
 };
+
+// ---- v2 price badges on cards (FR-37) ----
+// productId -> { lowest90d, belowAvg30dPct, belowAvg30dAmount } for products with a badge.
+async function priceBadgesFor(products) {
+  const out = new Map();
+  const ids = products.filter((p) => p.lowestPrice != null).map((p) => p._id);
+  if (!ids.length) return out;
+  const offers = await Offer.find({ productId: { $in: ids }, status: 'active' }).select('productId storeId price inStock').lean();
+  const rows = await PriceHistory.find({ offerId: { $in: offers.map((o) => o._id) } }).select('offerId price inStock at').sort({ at: 1 }).lean();
+  const group = (list, key) => list.reduce((m, x) => m.set(String(x[key]), [...(m.get(String(x[key])) || []), x]), new Map());
+  const offersBy = group(offers, 'productId');
+  const rowsBy = group(rows, 'offerId');
+  for (const id of ids) {
+    const os = offersBy.get(String(id)) || [];
+    const b = priceBadges({ rows: os.flatMap((o) => rowsBy.get(String(o._id)) || []), offers: os });
+    if (b.lowest90d || b.belowAvg30dPct != null) out.set(String(id), b);
+  }
+  return out;
+}

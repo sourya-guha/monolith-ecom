@@ -9,6 +9,7 @@ import ProductCard from '../../components/ProductCard';
 import ScoreBadge, { scoreBand } from '../../components/ScoreBadge';
 import ValueMetricChip from '../../components/ValueMetricChip';
 import PriceChart from '../../components/product/PriceChart';
+import PriceBadge from '../../components/PriceBadge';
 import ProductActions from '../../components/product/ProductActions';
 import ProductGallery from '../../components/product/ProductGallery';
 import UnavailableNotice from '../../components/product/UnavailableNotice';
@@ -120,6 +121,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               </p>
             )}
             <ValueMetricChip value={p.valueMetric ?? null} label={cat?.valueMetric?.label || null} />
+            {p.lowestPrice != null && historyNow && <PriceBadge badge={historyNow} />}
           </div>
 
           <ProductActions slug={p.slug} title={p.title} />

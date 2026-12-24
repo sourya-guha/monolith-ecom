@@ -123,3 +123,32 @@ test('history API: range param, stores, storeId filled for old rows, inactive of
   assert.strictEqual(r.body.range, '1m');
   assert.deepStrictEqual(r.body.points.map((pt) => pt.price), [1000, 900, 900]);
 });
+
+test('cards carry priceBadge only when a badge applies', async () => {
+  const cat = await Category.create({ name: 'P', slug: 'p' });
+  const store = await Store.create({ name: 'K', slug: 'k', domain: 'k.com' });
+  const d = (n) => new Date(Date.now() - n * DAY);
+  const mk = async (slug, rows) => {
+    const last = rows[rows.length - 1];
+    const p = await Product.create({ title: slug, slug, categoryId: cat._id, status: 'published', lowestPrice: last[1] });
+    const o = await Offer.create({ productId: p._id, storeId: store._id, storeUrl: `https://k.com/products/${slug}`, price: last[1], status: 'active' });
+    await Product.updateOne({ _id: p._id }, { lowestOfferId: o._id });
+    await PriceHistory.create(rows.map(([n, price]) => ({ offerId: o._id, productId: p._id, storeId: store._id, price, at: d(n) })));
+  };
+  await mk('old-low', [[100, 1000], [1, 800]]); // 100 days, at its 90-day low, 20% under the month average
+  await mk('new-one', [[3, 500]]);
+  const r = await request(app).get('/api/public/products');
+  assert.strictEqual(r.status, 200);
+  const by = Object.fromEntries(r.body.items.map((c) => [c.slug, c.priceBadge]));
+  assert.strictEqual(by['old-low'].lowest90d, true);
+  assert.ok(by['old-low'].belowAvg30dPct >= 5);
+  assert.strictEqual(by['new-one'], null);
+});
+
+test('PriceBadge text never mentions MRP or "% off"', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../../frontend/app/components/PriceBadge.tsx'), 'utf8');
+  const strings = src.split('\n').filter((l) => !/^\s*(\*|\/\/|\/\*\*)/.test(l)).join('\n');
+  assert.ok(!/mrp|% ?off/i.test(strings));
+  assert.match(src, /Lowest in 90 days/);
+  assert.match(src, /less than last month/);
+});
