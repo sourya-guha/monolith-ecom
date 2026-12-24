@@ -104,7 +104,7 @@
   - **Files:** `models/Product.js` (+`sourceHash`, `factSources` {level,url,at}, `verifications`, `popularity`, `scoreCoverage`, `picks`), `services/feeds/importFeed.js`, `services/feeds/refresh.js`.
   - **Do:** on import and on refresh, hash the store text, and when the hash changes run label extraction **in memory**; store only the facts and the hash. Never store the text.
   - **Verify:** test: after import, no field of the product document contains the store text; changing the fixture text reruns extraction, an unchanged one doesn't.
-- [ ] **T10.2 Label-fact extraction + protein parser.** (FR-51, design W9)
+- [x] **T10.2 Label-fact extraction + protein parser.** *(done 2026-12-24, Agent C: 26 real + 4 synthetic fixtures; hit rate in progress/c.md)* (FR-51, design W9)
   - **Files:** new `services/feeds/facts/index.js`, `facts/protein-powder.js`, new `models/FactReview.js`, new `scripts/extractFacts.js`, `test/facts.protein.test.js` (≥ 15 real label-panel fixtures, taken from feed text and kept only as test fixtures).
   - **Do:** match label-panel rows only (`Protein (g)`, `Serving size`, `Servings per container`, ingredient list for protein source). A marketing sentence must never produce a fact (include such fixtures as negative tests).
   - **Verify:** fixture tests pass, including the negative ones; `scripts/extractFacts.js --type protein-powder` dry run prints the hit rate per key. **Report the hit rate to the owner** (decides spec open question 1).

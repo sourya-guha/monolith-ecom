@@ -1,0 +1,221 @@
+{
+ "_note": "Test fixtures only (T10.2). Trimmed from public Shopify feeds fetched 2026-12-24: label rows plus up to 2 marketing sentences per product. Not stored anywhere else.",
+ "fixtures": [
+  {
+   "id": "purenutrition.in/plant-based-protein-powder-vegan-chocolate-1k",
+   "storeUrl": "https://www.purenutrition.in/products/plant-based-protein-powder-vegan-chocolate-1k",
+   "html": "<p>Promotes lean muscle mass and improves bone strength</p>\n<p>Provides a complete amino acid profile</p>",
+   "expected": {}
+  },
+  {
+   "id": "purenutrition.in/pure-nutrition-nxtshift-mass-gainer-high-calorie-protein-blend-chocolate",
+   "storeUrl": "https://www.purenutrition.in/products/pure-nutrition-nxtshift-mass-gainer-high-calorie-protein-blend-chocolate",
+   "html": "<p>NXTShift High-Calorie Whey Protein &amp; Carbohydrate Powder Blend (Chocolate Flavour, 3kg) is a powdered macronutrient dietary supplement formulated to complement daily calorie and protein intake alongside a balanced diet. Each serving provides a blend of whey protein, carbohydrates, vitamins, minerals, digestive enzymes, and botanical extracts including Ashwagandha and Tribulus in a rich chocolate-flavoured powder.</p>\n<p>Ingredients: Whey Protein Blend, Complex &amp; Simple Carbohydrates, Cocoa Powder, Vitamins &amp; Minerals, Digestive Enzymes, Ashwagandha Extract, Tribulus Extract, and permitted Chocolate flavouring substances.</p>\n<p>Pack Size: 3kg Pouch (Chocolate Flavour).</p>\n<p>Recommended Usage: Mix 1 serving daily with water or milk as part of a balanced diet, or use as directed by your healthcare professional.</p>",
+   "expected": {
+    "proteinSource": {
+     "value": "whey-blend",
+     "confidence": "high"
+    }
+   }
+  },
+  {
+   "id": "purenutrition.in/nxtshift-all-in-one-whey-protein-blend-26g-protein-1kg-complete-formula-filter-coffee",
+   "storeUrl": "https://www.purenutrition.in/products/nxtshift-all-in-one-whey-protein-blend-26g-protein-1kg-complete-formula-filter-coffee",
+   "html": "<p>NXTShift All-in-One Whey Protein Powder Blend (Filter Coffee Flavour, 1kg) is a multi-source protein dietary supplement formulated for adults with active lifestyles. Each serving provides 26g of protein from whey protein isolate, whey protein concentrate, soy protein isolate, pea protein isolate, and micellar casein, along with creatine, beta-alanine, betaine, vitamins, minerals, botanical extracts, and digestive enzymes in a filter coffee-flavoured powder to complement your daily protein intake alongside a balanced diet.</p>\n<p>Ingredients: Multi-Source Protein Blend (Whey Protein Isolate, Whey Protein Concentrate, Soy Protein Isolate, Pea Protein Isolate, Micellar Casein), Creatine Monohydrate, Beta-Alanine, Betaine, Botanical Extracts, Vitamins &amp; Minerals, Digestive Enzymes, Coffee Powder, and permitted Filter Coffee flavouring substances.</p>\n<p>Pack Size: 1kg Pouch (Filter Coffee Flavour).</p>\n<p>Recommended Usage: Mix 1 serving daily with water or milk as part of a balanced diet, or use as directed by your healthcare professional.</p>",
+   "expected": {
+    "proteinSource": {
+     "value": "whey-isolate",
+     "confidence": "low"
+    }
+   }
+  },
+  {
+   "id": "purenutrition.in/nxtshift-yeast-protein-powder-1kg-complete-plant-based-amino-acids-copy",
+   "storeUrl": "https://www.purenutrition.in/products/nxtshift-yeast-protein-powder-1kg-complete-plant-based-amino-acids-copy",
+   "html": "<p>Pure Nutrition NXTShift Yeast Protein is a plant-based protein powder made from fermented yeast, offering a complete amino acid profile. It is designed to support daily protein intake and fit into active lifestyles. With a smooth texture and easy mixability, this protein powder can be used post-workout or as part of your daily nutrition routine. It helps support muscle maintenance and may help improve overall protein intake when combined with a balanced diet.</p>",
+   "expected": {}
+  },
+  {
+   "id": "purenutrition.in/nxtshift-all-in-one-whey-protein-blend-26g-protein-2kg-pack-filter-coffee",
+   "storeUrl": "https://www.purenutrition.in/products/nxtshift-all-in-one-whey-protein-blend-26g-protein-2kg-pack-filter-coffee",
+   "html": "<p>NXTShift All-in-One Whey Blend (Filter Coffee, 2kg) is a multi-source protein formulation designed to help meet daily protein requirements for adults with active lifestyles. Each serving provides 26g of protein from a blend of whey protein isolate, whey protein concentrate, soy protein isolate, pea protein isolate, and micellar casein, along with essential amino acids, vitamins, minerals, and digestive enzymes.</p>\n<p>Ingredients: Protein Blend (Whey Protein Isolate, Whey Protein Concentrate, Soy Protein Isolate, Pea Protein Isolate, Micellar Casein), Amino Acid &amp; Botanical Blend, Vitamins, Minerals, Digestive Enzymes, and permitted Filter Coffee flavouring substances.</p>\n<p>Pack Size: 2kg Jar.</p>\n<p>Recommended Usage: Mix 1 serving daily with water or milk as part of a balanced diet, or use as directed by your healthcare professional.</p>",
+   "expected": {
+    "proteinSource": {
+     "value": "whey-isolate",
+     "confidence": "low"
+    }
+   }
+  },
+  {
+   "id": "purenutrition.in/whey-protein-blend-chocolate-flavour-1-kg",
+   "storeUrl": "https://www.purenutrition.in/products/whey-protein-blend-chocolate-flavour-1-kg",
+   "html": "<p>SPORT WHEY BLEND (Chocolate) is perfect for anyone seeking lean muscle mass. In addition, this Whey Protein Blend is ideal for athletes and people looking to improve their performance and muscle strength and meet their daily protein intake. The Whey supplement is enriched with 5.5 grams of BCAA and 24 grams of protein per scoop. It contains a blend of Whey Protein Isolate and Whey Protein Concentrate for maximum benefits.</p>\n<p>The protein powder also helps reduce muscle soreness and pain, thus making it easier for you to work out regularly and build strong, healthy muscles. Whey protein powder is a complete protein source containing all the essential amino acids and the BCAAs [Branched chain amino acids] essential for avoiding muscle wastage.</p>",
+   "expected": {}
+  },
+  {
+   "id": "purenutrition.in/vegan-protein-banana-strawberry-plant-based-protein-500g",
+   "storeUrl": "https://www.purenutrition.in/products/vegan-protein-banana-strawberry-plant-based-protein-500g",
+   "html": "<p>Pure Nutrition Vegan Protein Banana Strawberry Powder is a nutrient-dense protein supplement designed to provide essential amino acids and support muscle recovery. Made with a blend of pea and brown rice protein, it is perfect for fitness enthusiasts, athletes, and those seeking a clean, plant-based protein source. Infused with real banana and strawberry flavors, it offers a delicious and refreshing taste.</p>",
+   "expected": {}
+  },
+  {
+   "id": "purenutrition.in/pure-nutrition-soy-protein-powder-100-pure-1kg-isolate-90-unflavoured-for-muscle-growth-recovery-and-overall-health",
+   "storeUrl": "https://www.purenutrition.in/products/pure-nutrition-soy-protein-powder-100-pure-1kg-isolate-90-unflavoured-for-muscle-growth-recovery-and-overall-health",
+   "html": "<p>Soy Protein Isolate 90% Powder is a plant-based dietary protein supplement providing 90% protein content (27g protein and 5g naturally occurring BCAAs per serving) in an unflavoured powder format. Formulated from non-GMO soy isolate without added sugar or artificial flavours, each 1kg pouch (33 servings) is designed to complement your daily protein and nutritional intake alongside a balanced diet and active lifestyle.</p>\n<p>Ingredients: Soy Protein Isolate (90% Protein).</p>\n<p>Nutritional Highlights (Per Serving): 27g Protein, 5g Naturally Occurring BCAAs, Low Carbohydrate, Low Fat.</p>\n<p>Pack Size: 1kg Pouch (33 Servings) - Unflavoured.</p>\n<p>Recommended Usage: Mix 1 scoop (approx. 30g) in 200–250ml of water, plant-based milk, or smoothies, or add to daily recipes as needed.</p>",
+   "expected": {
+    "proteinSource": {
+     "value": "soy-isolate",
+     "confidence": "high"
+    },
+    "proteinPerServingG": {
+     "value": 27,
+     "confidence": "high"
+    },
+    "servingsPerPack": {
+     "value": 33,
+     "confidence": "high"
+    },
+    "servingSizeG": {
+     "value": 30,
+     "confidence": "low"
+    }
+   }
+  },
+  {
+   "id": "purenutrition.in/pure-nutrition-pea-protein-isolate-powder-1kg-100-pure-plant-based-protein-for-men-women-25-5g-protein-4g-bcaa-ideal-for-muscle-growth-recovery-vegan-diet",
+   "storeUrl": "https://www.purenutrition.in/products/pure-nutrition-pea-protein-isolate-powder-1kg-100-pure-plant-based-protein-for-men-women-25-5g-protein-4g-bcaa-ideal-for-muscle-growth-recovery-vegan-diet",
+   "html": "<p>Pure Nutrition Pea Protein is a plant-based protein powder designed to provide essential amino acids for muscle repair, recovery, and overall wellness. Sourced from premium yellow peas, this protein is naturally low in allergens and free from dairy, soy, and gluten. It’s an excellent choice for individuals seeking a high-quality, vegan-friendly protein to support their fitness goals or balanced nutrition .</p>",
+   "expected": {}
+  },
+  {
+   "id": "purenutrition.in/pure-nutrition-nxtshift-yeast-protein-powder-1kg-plant-based-protein-with-essential-amino-acids-dutch-chocolate-filter-coffee",
+   "storeUrl": "https://www.purenutrition.in/products/pure-nutrition-nxtshift-yeast-protein-powder-1kg-plant-based-protein-with-essential-amino-acids-dutch-chocolate-filter-coffee",
+   "html": "<p>Pure Nutrition NXTShift Yeast Protein is a plant-based protein powder made from fermented yeast, offering a complete amino acid profile. It is designed to support daily protein intake and fit into active lifestyles. With a smooth texture and easy mixability, this protein powder can be used post-workout or as part of your daily nutrition routine. It helps support muscle maintenance and may help improve overall protein intake when combined with a balanced diet.</p>",
+   "expected": {}
+  },
+  {
+   "id": "purenutrition.in/pure-nutrition-nxtshift-all-in-one-whey-protein-blend-26g-protein-per-serving",
+   "storeUrl": "https://www.purenutrition.in/products/pure-nutrition-nxtshift-all-in-one-whey-protein-blend-26g-protein-per-serving",
+   "html": "<p>NXTShift All-in-One Whey Protein Powder Blend (Belgian Chocolate Flavour, 2kg) is a multi-source protein dietary supplement formulated for adults with active lifestyles. Each serving provides 26g of protein from whey protein isolate, whey protein concentrate, soy protein isolate, pea protein isolate, and micellar casein, along with creatine, beta-alanine, betaine, vitamins, minerals, botanical extracts, and digestive enzymes in a Belgian Chocolate-flavoured powder to complement your daily protein intake alongside a balanced diet.</p>\n<p>Ingredients: Multi-Source Protein Blend (Whey Protein Isolate, Whey Protein Concentrate, Soy Protein Isolate, Pea Protein Isolate, Micellar Casein), Creatine Monohydrate, Beta-Alanine, Betaine, Botanical Extracts, Vitamins &amp; Minerals, Digestive Enzymes, Cocoa Powder, and permitted Belgian Chocolate flavouring substances.</p>\n<p>Pack Size: 2kg Jar (Belgian Chocolate Flavour).</p>\n<p>Recommended Usage: Mix 1 serving daily with water or milk as part of a balanced diet, or use as directed by your healthcare professional.</p>",
+   "expected": {
+    "proteinSource": {
+     "value": "whey-isolate",
+     "confidence": "low"
+    }
+   }
+  },
+  {
+   "id": "purenutrition.in/pure-nutrition-super-grow-kids-protein-powder-chocolate-flavour-with-vitamins-minerals-probiotics",
+   "storeUrl": "https://www.purenutrition.in/products/pure-nutrition-super-grow-kids-protein-powder-chocolate-flavour-with-vitamins-minerals-probiotics",
+   "html": "<p>Pure Nutrition Super Grow Kids Protein Powder is a nutritional supplement formulated with protein, vitamins, minerals, and probiotics to support daily nutrition in children. This formulation helps support overall nutritional intake and may help improve dietary balance in growing children. It includes protein, essential vitamins, minerals, and digestive nutrients that can be included as part of a balanced diet.</p>",
+   "expected": {}
+  },
+  {
+   "id": "purenutrition.in/pure-nutrition-nxtshift-all-in-one-whey-protein-blend-26g-protein-per-serving-belgian-chocolate",
+   "storeUrl": "https://www.purenutrition.in/products/pure-nutrition-nxtshift-all-in-one-whey-protein-blend-26g-protein-per-serving-belgian-chocolate",
+   "html": "<p>Multi-Source Protein Blend Powder 1kg is a vegetarian multi-protein dietary supplement providing 26g of protein per serving in a rich Belgian Chocolate flavour. Formulated with a blend of Whey Protein Isolate, Whey Protein Concentrate, Soy Protein Isolate, Pea Protein Isolate, and Micellar Casein, it also includes Creatine, Beta-Alanine, Betaine, amino acids, botanical extracts, vitamins, minerals, and digestive enzymes. Designed to mix smoothly in water or milk, each 1kg pouch is crafted to complement your daily protein and nutritional intake alongside a balanced diet and active lifestyle.</p>\n<p>Ingredients: Multi-Protein Blend (Whey Protein Isolate, Whey Protein Concentrate, Soy Protein Isolate, Pea Protein Isolate, Micellar Casein), Creatine Monohydrate, Beta-Alanine, Betaine, Amino Acid Blend, Botanical Extracts, Vitamins, Minerals, Digestive Enzyme Blend, Cocoa Powder, Natural &amp; Nature-Identical Belgian Chocolate Flavouring Substances, and permitted food-grade excipients.</p>\n<p>Nutritional Highlights per Serving: 26g Protein.</p>\n<p>Pack Size: 1kg Pouch (Belgian Chocolate Flavour).</p>\n<p>Recommended Usage: Mix 1 leveled scoop in 200–250ml of cold water or milk, shake well until smooth, and consume once daily or as directed by your healthcare professional.</p>",
+   "expected": {
+    "proteinSource": {
+     "value": "whey-isolate",
+     "confidence": "low"
+    },
+    "proteinPerServingG": {
+     "value": 26,
+     "confidence": "high"
+    }
+   }
+  },
+  {
+   "id": "purenutrition.in/pure-nutrition-nxtshift-lean-meal-shake-25g-plant-protein-chocolate",
+   "storeUrl": "https://www.purenutrition.in/products/pure-nutrition-nxtshift-lean-meal-shake-25g-plant-protein-chocolate",
+   "html": "<p>Pure Nutrition NXTShift Lean Meal Shake is an all-in-one plant-based meal replacement designed to support balanced nutrition and satiety. Each serving provides 25g plant protein blend along with L-Carnitine, Garcinia extract, probiotics, vitamins, and essential minerals to help support daily nutritional intake. Its balanced macronutrient profile helps you feel satisfied between meals and may assist in managing everyday cravings when used as part of a calorie-conscious diet and active lifestyle.</p>",
+   "expected": {}
+  },
+  {
+   "id": "purenutrition.in/vegan-protein-blueberry-blast-plant-based-protein-500g",
+   "storeUrl": "https://www.purenutrition.in/products/vegan-protein-blueberry-blast-plant-based-protein-500g",
+   "html": "<p>Vegan Plant-Based Protein Powder (Blueberry Blast) is a plant-based protein dietary supplement formulated with a blend of Pea Protein and Brown Rice Protein, fortified with Omega-3, Oligofructose, and Turmeric in easy-to-mix powder form. Delivering 25g of protein and 4g of BCAAs per serving in a refreshing Blueberry Blast flavour, each 500g jar is designed to complement your daily protein and fitness nutrition intake alongside a balanced diet and active lifestyle.</p>\n<p>Ingredients: Plant Protein Blend (Pea Protein Isolate &amp; Brown Rice Protein), Omega-3, Oligofructose, Turmeric Extract, Natural &amp; Nature-Identical Blueberry Blast Flavouring Substances, and permitted food-grade excipients.</p>\n<p>Pack Size: 500g Jar (Blueberry Blast Flavour).</p>\n<p>Recommended Usage: Mix 1 level scoop with 200–250ml of cold water or plant-based milk, shake well, and consume post-workout or between meals, or use as directed by your healthcare professional.</p>",
+   "expected": {
+    "proteinSource": {
+     "value": "pea-rice",
+     "confidence": "high"
+    }
+   }
+  },
+  {
+   "id": "purenutrition.in/vegan-protein-cranberry-crush-powder-plant-based-protein-500g",
+   "storeUrl": "https://www.purenutrition.in/products/vegan-protein-cranberry-crush-powder-plant-based-protein-500g",
+   "html": "<p>Pure Nutrition Vegan Protein Cranberry Crush Powder is a plant-based protein supplement designed for fitness enthusiasts and individuals seeking a natural source of protein. Enriched with digestive enzymes, this protein blend supports muscle recovery, improves digestion, and enhances overall energy levels. With a delicious cranberry flavor, it is an excellent choice for vegans and those with dietary restrictions.</p>",
+   "expected": {}
+  },
+  {
+   "id": "purenutrition.in/whey-protein-blend-chocolate-flavour-2-kg",
+   "storeUrl": "https://www.purenutrition.in/products/whey-protein-blend-chocolate-flavour-2-kg",
+   "html": "<p>Whey Protein Blend is a vegetarian protein powder formulated with a blend of Whey Protein Isolate and Whey Protein Concentrate in a rich Chocolate flavour. Each 34g leveled scoop provides 24g of complete protein along with 5.5g of naturally occurring Branched-Chain Amino Acids (BCAAs) and essential amino acids. Designed to mix smoothly in water or milk, each 2kg jar is crafted to complement your daily protein and nutritional intake alongside a balanced diet and active lifestyle.</p>\n<p>Nutritional Highlights per Serving (34g): 24g Protein | 5.5g BCAAs.</p>\n<p>Ingredients: Whey Protein Blend (Whey Protein Concentrate and Whey Protein Isolate), Cocoa Powder, Natural &amp; Nature-Identical Chocolate Flavouring Substances, Stabilizer, Permitted Sweetener (Sucralose), and permitted food-grade excipients.</p>\n<p>Pack Size: 2kg Jar (Chocolate Flavour).</p>\n<p>Recommended Usage: Mix 1 leveled scoop (34g) in 200–250ml of cold water or milk, shake well until smooth, and consume once daily or as directed by your healthcare professional.</p>",
+   "expected": {
+    "proteinSource": {
+     "value": "whey-blend",
+     "confidence": "high"
+    },
+    "servingSizeG": {
+     "value": 34,
+     "confidence": "low"
+    }
+   }
+  },
+  {
+   "id": "steadfastnutrition.in/whey-protein",
+   "storeUrl": "https://www.steadfastnutrition.in/products/whey-protein",
+   "html": "<p>This affordable whey protein provides 24g of fast-release concentrate per 35g sachet for quick absorption and muscle recovery. Rich in leucine for muscle growth and free from artificial colours, this delicious chocolate-flavoured supplement is ideal for athletes aiming to build muscle and manage weight.</p>",
+   "expected": {}
+  },
+  {
+   "id": "steadfastnutrition.in/herbfast-protein",
+   "storeUrl": "https://www.steadfastnutrition.in/products/herbfast-protein",
+   "html": "<p>Herbfast Protein delivers 23.3g of a fast-release whey protein blend for better muscle recovery and strength. It features a unique mix of herbs, spices, and B-vitamins to boost immunity and energy. The Lean Shred Matrix with Green tea and L-carnitine helps burn fat and supports weight loss, making it ideal for athletes and fitness enthusiasts.</p>",
+   "expected": {}
+  },
+  {
+   "id": "steadfastnutrition.in/nitromax-protein",
+   "storeUrl": "https://www.steadfastnutrition.in/products/nitromax-protein",
+   "html": "<p>Nitromax Protein provides 25.9g of whey concentrate in every 40g sachet, powered by creatine and arginine for faster muscle recovery and an enhanced muscle pump. Enriched with taurine, green tea extract, and B-complex vitamins, it boosts metabolism and reduces fatigue, making it ideal for athletes seeking to enhance their performance.</p>",
+   "expected": {}
+  },
+  {
+   "id": "steadfastnutrition.in/whey-unflavoured",
+   "storeUrl": "https://www.steadfastnutrition.in/products/whey-unflavoured",
+   "html": "<p>Whey Unflavoured provides 20g of whey protein concentrate to help with muscle growth and recovery. It contains all nine EAAs and BCAAs for building strength and has no artificial colours or flavours. It is ideal for athletes and anyone looking to meet their daily protein needs.</p>",
+   "expected": {}
+  },
+  {
+   "id": "steadfastnutrition.in/warmax-protein",
+   "storeUrl": "https://www.steadfastnutrition.in/products/warmax-protein",
+   "html": "<p>Warmax Protein delivers 32 g of whey protein isolate &amp; whey hydrolysate for faster muscle recovery, along with L-Carnitine for fat burning and L-Arginine for blood flow. It is the perfect formula for athletes to improve performance and stamina during intense training sessions.</p>",
+   "expected": {}
+  },
+  {
+   "id": "steadfastnutrition.in/wheylo",
+   "storeUrl": "https://www.steadfastnutrition.in/products/wheylo",
+   "html": "<p>Wheylo provides 18.6g of whey protein concentrate in every 30g sachet to support muscle growth and recovery. It contains coconut milk powder (MCTs) to support those on a keto diet and antioxidant glutathione to reduce inflammation. This formula is ideal for athletes and anyone looking to lose weight or meet their daily protein needs.</p>",
+   "expected": {}
+  },
+  {
+   "id": "steadfastnutrition.in/incredible-whey",
+   "storeUrl": "https://www.steadfastnutrition.in/products/incredible-whey",
+   "html": "<p>Incredible Whey delivers 24.8g of a fast-release whey protein blend to help with quick muscle repair and recovery. Formulated with protease enzymes for digestion, alpha lipoic acid, and taurine to reduce fatigue, it is the perfect supplement for athletes seeking superior performance and electrolyte balance.</p>",
+   "expected": {}
+  },
+  {
+   "id": "steadfastnutrition.in/livraw-protein",
+   "storeUrl": "https://www.steadfastnutrition.in/products/livraw-protein",
+   "html": "<p>LivRaw Protein delivers 27g of whey protein isolate in every 30g sachet, ensuring a massive 90% protein concentration for rapid muscle recovery. This pure, unflavoured, and low-carb formula contains zero artificial additives, giving you the flexibility to mix it into any recipe. It is the cleanest choice for athletes and fitness enthusiasts focused on building lean muscle and maximizing post-workout performance.</p>",
+   "expected": {}
+  },
+  {
+   "id": "steadfastnutrition.in/power-protein",
+   "storeUrl": "https://www.steadfastnutrition.in/products/power-protein",
+   "html": "<p>Power Protein gives you 29.2g of fast and slow-release proteins for muscle recovery. Enriched with 5 essential electrolytes that prevent muscle cramps and dehydration while keeping your performance at its peak. Contains Natural cocoa powder and is free from added flavours, thickeners, preservatives, or colours for the clean recovery strength and endurance athletes.</p>",
+   "expected": {}
+  }
+ ]
+}
