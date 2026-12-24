@@ -38,7 +38,7 @@
   - **Files:** `services/pricing.js`, `services/offerUpsert.js`, `services/feeds/importFeed.js`, tests.
   - **Do:** `recordPriceChange(offer, {oldPrice, oldInStock})` writes a row when price **or** stock changed, with `storeId` and `inStock`. Every writer (Quick Add, CSV, feed import) calls it this way.
   - **Verify:** tests: unchanged → 0 rows; price change → 1; stock-only change → 1; new offer → 1.
-- [ ] **T8.3 Refresh service.** (FR-30, FR-32 to FR-34, design W7)
+- [x] **T8.3 Refresh service.** (FR-30, FR-32 to FR-34, design W7)
   - **Files:** new `services/feeds/stores.js` (FEED_STORES moved from `scripts/importFeeds.js`), new `services/feeds/refresh.js`, new `test/priceRefresh.test.js`.
   - **Do:** implement W7 exactly: variant matching from `storeUrl`, no re-picking, 70% anomaly → `pendingPrice`, missing ×3 → `gone`, reactivation of `stale` and `gone`, store retry once, partial fetch = failed, `recomputeProduct` for touched products, cache invalidation and revalidation. Returns the summary object.
   - **Verify:** the fixture tests in design §6 all pass. No call to `cuelinks.js` (assert with a stub that throws).

@@ -9,12 +9,7 @@
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env'), quiet: true });
 const mongoose = require('mongoose');
 const { importStore } = require('../services/feeds/importFeed');
-
-const FEED_STORES = [
-  'purenutrition.in', 'steadfastnutrition.in', 'swisse.co.in', 'neuherbs.com',
-  'gonoise.com', 'boldfit.com',
-  'mysleepwell.com', 'sleepycat.in', 'kurlon.com',
-];
+const { FEED_STORES } = require('../services/feeds/stores');
 
 const args = process.argv.slice(2);
 const commit = args.includes('--commit');
