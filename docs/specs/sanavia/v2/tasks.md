@@ -96,20 +96,25 @@
 
 ## Phase 10: Facts and scoring formulas (workstream C1, C2)
 
-- [ ] **T10.1 Keep descriptions.** (FR-50)
-  - **Files:** `models/Product.js` (+`sourceDescription` select:false, `sourceHash`, `factSources`, `popularity`, `scoreCoverage`, `picks`), `services/feeds/importFeed.js`, `services/feeds/refresh.js`.
-  - **Do:** save the description and hash on import and when it changes on refresh. Backfill the existing 337 feed products with one refresh run.
-  - **Verify:** the public product API never returns `sourceDescription` (test); after a local refresh, feed products have a hash.
-- [ ] **T10.2 Fact extraction framework + protein parser.** (FR-51, design W9)
-  - **Files:** new `services/feeds/facts/index.js`, `facts/protein-powder.js`, new `models/FactReview.js`, new `scripts/extractFacts.js`, `test/facts.protein.test.js` (≥ 15 real description fixtures).
-  - **Verify:** fixture tests pass; `scripts/extractFacts.js --type protein-powder` dry run prints the hit rate per key. **Report the hit rate to the owner** (decides spec open question 1).
+- [ ] **T10.0 Protein evidence library.** (spec C0, design W9)
+  - **Files:** new `docs/specs/sanavia/v2/evidence/protein-powder.md`.
+  - **Do:** research the open internet for the most trusted sources (E1–E3 first) on: protein needs for adults (ICMR-NIN), protein quality by source (FAO/WHO PDCAAS / DIAAS data for whey, casein, egg, soy, pea, rice, blends, yeast/fungal protein), label rules (FSSAI), evidence on supplement label accuracy and contamination, independent certification schemes. Fetch every URL, record title, publisher, level, accessed date and a short quote of the passage it supports. Mark gaps and weak evidence plainly.
+  - **Verify:** every row has a URL that was opened successfully; ≥ 2 E1 and ≥ 2 E2 sources; no brand, store, forum or AI-summary source.
+- [ ] **T10.1 Label facts, not descriptions.** (FR-50, FR-51a)
+  - **Files:** `models/Product.js` (+`sourceHash`, `factSources` {level,url,at}, `verifications`, `popularity`, `scoreCoverage`, `picks`), `services/feeds/importFeed.js`, `services/feeds/refresh.js`.
+  - **Do:** on import and on refresh, hash the store text, and when the hash changes run label extraction **in memory**; store only the facts and the hash. Never store the text.
+  - **Verify:** test: after import, no field of the product document contains the store text; changing the fixture text reruns extraction, an unchanged one doesn't.
+- [ ] **T10.2 Label-fact extraction + protein parser.** (FR-51, design W9)
+  - **Files:** new `services/feeds/facts/index.js`, `facts/protein-powder.js`, new `models/FactReview.js`, new `scripts/extractFacts.js`, `test/facts.protein.test.js` (≥ 15 real label-panel fixtures, taken from feed text and kept only as test fixtures).
+  - **Do:** match label-panel rows only (`Protein (g)`, `Serving size`, `Servings per container`, ingredient list for protein source). A marketing sentence must never produce a fact (include such fixtures as negative tests).
+  - **Verify:** fixture tests pass, including the negative ones; `scripts/extractFacts.js --type protein-powder` dry run prints the hit rate per key. **Report the hit rate to the owner** (decides spec open question 1).
 - [ ] **T10.3 Scoring methods and coverage rule.** (FR-53, FR-54, design W10)
   - **Files:** `services/scoring.js`, `test/scoring.methods.test.js`.
   - **Do:** `percentile`, `value`, `lookup`, `bool`, `target`, `manual`; coverage ≥ 0.70 else `sanaviaScore:null`; only `scoring.status==='approved'` categories score. Keep v1 behaviour for `source:'computed'`.
   - **Verify:** tests for each method and the coverage boundary (0.69 → null, 0.70 → score); existing scoring tests still pass.
 - [ ] **T10.4 Protein scoring sheet (owner approval).** (FR-52)
   - **Files:** new `docs/specs/sanavia/v2/scoring/protein-powder.md`.
-  - **Do:** factors, weights, methods, lookup tables and at least one authoritative source per factor (FAO protein-quality reports for PDCAAS/DIAAS, ICMR-NIN guidelines, FSSAI rules). Mark anything uncertain (e.g. yeast protein) as such.
+  - **Do:** factors, weights, methods and lookup tables, each value citing evidence ids from T10.0 (E1–E3 for what matters and lookup values; E4 for testing). Mark anything uncertain (e.g. yeast protein) as such. Weights are proposals for the owner, labelled as judgement, not science.
   - **Verify:** **owner approves the sheet in writing.** Then seed it into the category and call `/categories/:id/scoring/approve` locally.
 - [ ] **T10.5 Picks.** (FR-55, FR-56)
   - **Files:** new `services/picks.js`, `cron/jobs/nightlyRecompute.js`, `test/picks.test.js`.

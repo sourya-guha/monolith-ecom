@@ -15,7 +15,7 @@ cron (IST)   02:00 nightlyRecompute (W6, + visibility W8, + picks W10)
 backend/
   models/      PriceHistory (+storeId, inStock), Offer (+missingCount, pendingPrice, reason 'gone'),
                Category (+kind, tier, visible, productCount, scoring, picks),
-               Product (+sourceDescription, factSources, popularity, scoreCoverage, indexable),
+               Product (+sourceHash, factSources, verifications, popularity, scoreCoverage, indexable),
                Article (+kind 'guide', sources[].publisher/accessedAt/status),
                JobRun (new), FactReview (new)
   services/    feeds/refresh.js (new), feeds/facts/<type>.js (new), scoring.js (methods),
@@ -63,9 +63,10 @@ Indexes: `{productId, at}`, `{offerId, at}` (exist). A row is written when price
 
 ### Product
 ```js
-+ sourceDescription: { type: String, select: false }   // store text, never sent to the client
-+ sourceHash: String                                    // sha1 of the description
-+ factSources: Map<specKey, 'feed'|'admin'>             // FR-51
++ sourceHash: String                                    // sha1 of the store text; the text itself is NOT stored (FR-50)
++ factSources: Map<specKey, { level: 'L'|'E4'|'admin', url, at }>   // FR-51
++ verifications: [{ registry: 'stride-bp'|'ifos'|'informed-sport'|'nsf'|'usp'|'lab-test',
+                    status: 'listed'|'passed'|'failed', url, checkedAt }]   // FR-51a
 + popularity: { ratingCount, ratingValue, clicks30d }   // FR-55
 + scoreCoverage: Number                                 // 0–1, share of weight with data (FR-54)
 + picks: [String]                                       // pick keys this product currently holds
@@ -130,7 +131,7 @@ for each store in FEED_STORES (same list as scripts/importFeeds.js, moved to ser
         offer.price, mrp, inStock = v…; save
         if priceChanged || stockChanged → PriceHistory.create({offerId, productId, storeId, price, inStock, at: now})
         touched.add(productId)
-   5. if the description hash changed → save sourceDescription/sourceHash (C1)
+   5. if the store-text hash changed → re-extract label facts in memory (W9), save facts + sourceHash, discard the text
 for each productId in touched: recomputeProduct(productId)   // services/pricing.js
 invalidateCatalog(); revalidateFrontend(product paths of touched)
 JobRun.update({summary:{stores, storesFailed, offersChecked, priceChanges, stockChanges,
@@ -152,11 +153,16 @@ JobRun.update({summary:{stores, storesFailed, offersChecked, priceChanges, stock
 - **Routing.** `/c/[slug]` loads the category; `kind==='group'` → `GroupPage`, else `TypePage`. Hidden or inactive → `notFound()`. Tier 2 → `robots: {index:false, follow:true}`.
 - **Sitemap:** visible Tier 1 groups and types, indexable products, published guides.
 
-### W9: Fact extraction — FR-50, FR-51
+### W9: Evidence and fact extraction — spec C0, FR-50, FR-51, FR-51a
+**Evidence library (type level).** `docs/specs/sanavia/v2/evidence/<type-slug>.md`: every source used by that type's sheet and guide, as a table `id | title | publisher | level E1–E4 | URL | accessed | what it supports`. Built by research on the open internet; each URL is fetched and its supporting passage quoted (short) before it's cited. Scoring sheets and guides cite sources by `id`. `Category.scoreConfig[].reference` points at the evidence entry.
+
+**Verification registries (product level, FR-51a).** `services/verify/<registry>.js` match products to public registries (validated BP device lists, IFOS, Informed Sport/Choice, NSF, USP) by brand + model, after checking each registry's terms. Matches with low confidence go to `FactReview`. Results go to `Product.verifications`.
+
+**Label facts (product level).**
 - `services/feeds/facts/index.js` → `extractFacts(typeSlug, text)` dispatches to `facts/<type>.js`. Each parser returns `[{key, value, confidence: 'high'|'low', snippet}]`.
-- Text = `sourceDescription` with HTML stripped, tables flattened to `label: value` lines.
+- Text = the store's product HTML **held in memory during import/refresh only**, HTML stripped, tables flattened to `label: value` lines. Parsers read only the nutrition / spec panel (rows like `Protein (g)`, `Servings per container`, `EPA`, `Cuff size`). Marketing sentences are ignored by design: a parser may only match label-row patterns. The text is never written to the database.
 - Parsers are regex-plus-units, per type. Protein example: `protein\s*\(?g\)?\s*[:\-]?\s*(\d+(\.\d+)?)` near "per serving|per scoop"; serving size `(\d+)\s*g\s*(scoop|serving)`; servings `(\d+)\s*servings`; source from keywords (`isolate`, `concentrate`, `pea`, `brown rice`, `soy`, `yeast`).
-- Write rule: `high` and no `admin` source for that key → write spec, `factSources[key]='feed'`. `low` or a conflict with an existing feed value → `FactReview`.
+- Write rule: `high` and no `admin` source for that key → write spec, `factSources[key]={level:'L', url: offer.storeUrl, at}`. `low` or a conflict with an existing feed value → `FactReview`.
 - Runs on import (W-feed), on refresh when `sourceHash` changes, and via `scripts/extractFacts.js --type <slug> [--commit]` (dry run prints the hit rate per key).
 
 ### W10: Scoring and picks — FR-52 to FR-57
@@ -191,7 +197,9 @@ sanaviaScore = coverage ≥ 0.70 ? round(weighted / usedWeight) : null
 | Clean label | 10 | `lookup` | added sugar: none / some |
 Picks: Best overall, Best value, Best quality, Best vegan (`proteinSource ∈ plant/yeast`), Most popular.
 
-Sheets live in `docs/specs/sanavia/v2/scoring/<type-slug>.md` (factors, weights, method, sources, changelog). The seed copies weights into `Category.scoreConfig`; changing a sheet means a reviewed commit plus a re-seed.
+Every value in this table (weights aside) must be backed by an entry in `evidence/protein-powder.md` at level E1–E4 before the sheet goes to the owner; the "Testing" factor uses `Product.verifications` (E4) where available, and the label (L) only for declared numbers.
+
+Sheets live in `docs/specs/sanavia/v2/scoring/<type-slug>.md` (factors, weights, method, evidence ids, changelog). The seed copies weights into `Category.scoreConfig`; changing a sheet means a reviewed commit plus a re-seed.
 
 ### W11: Guides — FR-58 to FR-62
 - Guides are `Article{kind:'guide', categoryId:<type>}`. Template in `docs/specs/sanavia/v2/guide-template.md`.

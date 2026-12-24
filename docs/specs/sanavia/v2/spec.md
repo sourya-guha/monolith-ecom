@@ -80,9 +80,27 @@ Notation: **FR-x** = requirement. Acceptance criteria use *WHEN / THEN*.
 
 ### 3.3 Workstream C: Facts, scoring formulas and guides
 
+**C0. Where facts and scores come from (evidence policy)**
+
+Everything that decides a score, a factor, a weight, a lookup table or a statement in a guide comes from the **most scientifically trusted sources available on the open internet**, cited with a working link. Store and brand marketing text is never a source.
+
+| Level | Source (in order of trust) | Used for |
+|---|---|---|
+| E1 | Government and regulators: ICMR-NIN (RDA / safe upper limits, Dietary Guidelines for Indians), FSSAI regulations, NIH Office of Dietary Supplements, EFSA scientific opinions, WHO / FAO (protein-quality reports) | Doses, safe limits, protein quality, what a label must declare |
+| E2 | Systematic reviews and meta-analyses (Cochrane, PubMed-indexed), position stands of scientific societies (e.g. ISSN) | Whether a factor matters, comparisons between kinds |
+| E3 | Standards and validation registries: STRIDE BP / validated-device lists (BP monitors), ISO 81060-2, ISO 80601-2-61 (oximeters), ISO 15197 (glucometers) | Device accuracy factors and per-product validation |
+| E4 | Independent testing and certification: IFOS (fish oil), Informed Sport / Informed Choice, NSF Certified for Sport, USP Verified, published independent lab tests | Per-product purity and label-accuracy factors |
+| L | The product's **official label / spec panel** (nutrition table, mandatory declarations), shown as "declared by the brand" | Per-product numbers only: protein per serving, servings, EPA + DHA, cuff size… Never claims, never marketing text |
+
+Rules:
+- Each type's scoring sheet lists every source with title, publisher, URL, level and date accessed. Every URL is opened and checked before it's cited.
+- A factor or lookup value without an E1–E3 source is not used. Where the evidence is limited or mixed (e.g. yeast protein), the sheet says so and scores it conservatively.
+- Not accepted as sources: brand or store pages (except their label panel, level L), influencer content, forums, Wikipedia, AI-generated summaries, sites selling the product.
+
 **C1. Product facts**
-- **FR-50 Keep the source description.** Import and refresh save each product's store description (`sourceDescription`, not public) and a hash of it, so facts can be re-extracted when it changes.
-- **FR-51 Extract facts.** For each type, parsers read the description and fill the type's specs (e.g. protein per serving, servings per pack, protein source, EPA + DHA per serving, cuff range, warranty). Each filled fact records where it came from (`feed` or `admin`). Admin-entered facts are never overwritten. Facts the parser is unsure of go to an admin review queue instead of being saved.
+- **FR-50 Descriptions are not stored.** Import and refresh read the store's product text **in memory** only to find the label panel; the text itself is discarded. Only the extracted label numbers are kept, plus a hash of the text so extraction reruns when the label changes.
+- **FR-51 Extract label facts.** For each type, parsers read only the label / spec panel and fill the type's specs (e.g. protein per serving, servings per pack, protein source, EPA + DHA per serving, cuff range, warranty). Each fact records its level (`L` label, `E4` independent test, `admin`) and its URL. Admin-entered facts are never overwritten. Facts the parser is unsure of go to an admin review queue instead of being saved.
+- **FR-51a Independent verification.** Where an E3/E4 registry covers a product (validated BP monitor list, IFOS, Informed Sport, NSF, USP), the product's listing there is recorded with its URL and check date and used by the scoring sheet. Where a registry result disagrees with the label, the registry wins and the page shows both.
 
 **C2. Scoring formulas**
 - **FR-52 One scoring sheet per type, approved first.** Each type's sheet lists its factors, weights, how each factor is measured and a source for why it matters. It is reviewed and approved by the owner **before** it goes live. Until then the type shows no score.
@@ -109,7 +127,7 @@ Notation: **FR-x** = requirement. Acceptance criteria use *WHEN / THEN*.
   7. Sources.
   - Every guide shows its author, reviewer (only if a real person has reviewed it), published and updated dates, and the medical and affiliate disclaimers.
 - **FR-59 Live product links.** Guides embed picks and products with shortcodes that render current data at page build: `[product:<slug>]` (exists) and `[picks:<type-slug>]` / `[picks:<type-slug>:<pick-key>]`. A pick that no longer qualifies changes automatically.
-- **FR-60 Sources.** Each guide cites at least 3 authoritative sources: government or intergovernmental bodies (ICMR-NIN, FSSAI, NIH, WHO, FAO), peer-reviewed studies, or independent testing bodies. Each source records title, publisher, URL and date accessed. The claim guard (FR-25) runs on guide text.
+- **FR-60 Sources.** Each guide follows the evidence policy (C0): at least 3 sources, at least 2 of them E1 or E2, and every factual statement traceable to a cited source. Each source records title, publisher, URL, level and date accessed. The claim guard (FR-25) runs on guide text.
 - **FR-61 Link checker.** Monthly, every external link in published guides is checked. Broken or moved links appear in an admin list. They are never removed automatically.
 - **FR-62 Linking.** A type page links to its guide; the group page lists its guides; the guide links back to the type page and its finder.
 - **FR-63 Order.** Guides and sheets are done one type at a time: Protein Powder (pilot), Multivitamin, Omega-3, Mattress, Smartwatch. Then by product count.
@@ -131,7 +149,7 @@ Notation: **FR-x** = requirement. Acceptance criteria use *WHEN / THEN*.
 
 ## 6. Open questions
 
-1. **Fact extraction with an LLM.** Rule-based parsers will miss many descriptions. Using the Claude API for extraction would cost a few hundred rupees per full run at the current catalogue size. Decide after the protein pilot shows the rule-based hit rate.
+1. **Fact extraction with an LLM.** Rule-based parsers will miss many label panels. Using the Claude API for extraction would cost a few hundred rupees per full run at the current catalogue size. Decide after the protein pilot shows the rule-based hit rate.
 2. **Reviewer.** Who reviews supplement guides? A qualified nutritionist's review is the strongest ranking signal for health content. Until there is one, guides show the author only.
 3. **Popularity data.** Rating counts need a fetch of each product page (Shopify feeds don't include ratings). Check each store's terms before enabling.
 4. **Tier 2.** When (if ever) to add content for Tier 2 groups.
