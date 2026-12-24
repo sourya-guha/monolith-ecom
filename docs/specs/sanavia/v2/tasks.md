@@ -46,7 +46,7 @@
   - **Files:** new `cron/jobs/priceRefresh.js`, `cron/scheduler.js` (03:30 IST), `utils/lock.js` (reuse).
   - **Do:** wrap the service in `withLock('lock:priceRefresh', 1800)`, write a JobRun (`trigger:'cron'|'admin'`, status `ok|partial|failed`), add `dbSizeMB` from `db.stats()`.
   - **Verify:** `node -e` one-off run against the **local** database prints the summary and creates one JobRun; a second concurrent run reports "skipped: lock held".
-- [ ] **T8.5 Admin: run report, Run now, anomalies.** (FR-32, FR-35)
+- [x] **T8.5 Admin: run report, Run now, anomalies.** (FR-32, FR-35)
   - **Files:** `routes/admin.routes.js`, new `controllers/admin/jobs.controller.js`, `controllers/admin/offers.controller.js`; frontend `app/admin/page.tsx` (card), new `app/admin/prices/page.tsx` (anomaly queue).
   - **Do:** endpoints from design §3 (`/jobs/:job/runs`, `/jobs/:job/run` → 202/409, `/price-anomalies`, `/system/db-size`). Dashboard card: last run time, status, counts, DB size with a warning at 400 MB, Run now button. Anomaly page: old vs new price, store link, approve / reject.
   - **Verify:** supertest: 401 without a token; 202 then 409 on a double run; approving an anomaly applies the price and writes one PriceHistory row.

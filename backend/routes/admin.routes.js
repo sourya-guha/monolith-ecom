@@ -39,4 +39,12 @@ router.post('/import/preview', importer.preview);
 router.post('/import/commit', importer.commit);
 router.get('/analytics/summary', analytics.summary);
 
+// v2 price tracking (FR-32, FR-35)
+const jobs = require('../controllers/admin/jobs.controller');
+router.get('/jobs/:job/runs', jobs.runs);
+router.post('/jobs/:job/run', jobs.run);
+router.get('/system/db-size', jobs.dbSize);
+router.get('/price-anomalies', offers.anomalies);
+router.post('/price-anomalies/:offerId', offers.resolveAnomaly);
+
 module.exports = router;

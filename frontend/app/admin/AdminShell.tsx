@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { FileText, Home, Link2, LogOut, Package, Store, Upload } from 'lucide-react';
+import { FileText, Home, IndianRupee, Link2, LogOut, Package, Store, Upload } from 'lucide-react';
 import { useAuth } from '../lib/auth-context';
 
 const NAV = [
@@ -13,6 +13,7 @@ const NAV = [
   { href: '/admin/stores', label: 'Stores', icon: Store },
   { href: '/admin/import', label: 'Import', icon: Upload },
   { href: '/admin/articles', label: 'Articles', icon: FileText },
+  { href: '/admin/prices', label: 'Price anomalies', icon: IndianRupee },
 ];
 
 export default function AdminShell({ children }: { children: ReactNode }) {

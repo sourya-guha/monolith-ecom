@@ -447,3 +447,43 @@ export const productApi = {
 };
 
 export { toSearchParams };
+
+// ---- v2 price tracking admin (FR-32, FR-35) ----
+export interface JobRunSummary {
+  stores: number; storesFailed: number; offersChecked: number; priceChanges: number; stockChanges: number;
+  anomalies: number; missing: number; gone: number; reactivated: number; dbSizeMB: number | null; ms: number;
+}
+export interface JobRun {
+  _id: string;
+  job: string;
+  startedAt: string;
+  finishedAt?: string;
+  status: 'running' | 'ok' | 'partial' | 'failed';
+  trigger: 'cron' | 'admin' | 'script';
+  summary?: JobRunSummary;
+  errorLog?: { scope: string; message: string }[];
+}
+export interface DbSize { dataMB: number; indexMB: number; totalMB: number; limitMB: number }
+export interface PriceAnomaly {
+  offerId: string;
+  storeUrl: string;
+  price: number;
+  mrp?: number;
+  inStock: boolean;
+  status: string;
+  pendingPrice: { price: number; mrp?: number; inStock?: boolean; seenAt: string };
+  changePct: number | null;
+  product: { id: string; title: string; slug: string } | null;
+  store: { id: string; name: string; domain: string } | null;
+}
+
+export const priceAdminApi = {
+  listRuns: (job: string, limit = 30) =>
+    apiRequest<{ runs: JobRun[] }>(`/admin/jobs/${encodeURIComponent(job)}/runs${toSearchParams({ limit })}`, raw),
+  runNow: (job: string) =>
+    apiRequest<{ runId: string }>(`/admin/jobs/${encodeURIComponent(job)}/run`, { method: 'POST', ...raw }),
+  dbSize: () => apiRequest<DbSize>('/admin/system/db-size', raw),
+  listAnomalies: () => apiRequest<{ items: PriceAnomaly[] }>('/admin/price-anomalies', raw),
+  resolveAnomaly: (offerId: string, action: 'approve' | 'reject') =>
+    apiRequest<{ offer: unknown }>(`/admin/price-anomalies/${offerId}`, { method: 'POST', body: json({ action }), ...raw }),
+};

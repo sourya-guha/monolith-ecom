@@ -47,7 +47,8 @@ test('second concurrent run is skipped (lock held); a later run works', async ()
   assert.strictEqual((await JobRun.findById(first.runId)).status, 'running');
   const second = await startPriceRefresh({ trigger: 'admin', stores: ['k.com'], fetcher: feed });
   assert.deepStrictEqual(second, { ran: false });
-  while (!release) await new Promise((r) => setImmediate(r));
+  for (let i = 0; !release && i < 5000; i++) await new Promise((r) => setTimeout(r, 1));
+  assert.ok(release, "fetcher was called");
   release();
   const finished = await first.done;
   assert.strictEqual(finished.status, 'ok');

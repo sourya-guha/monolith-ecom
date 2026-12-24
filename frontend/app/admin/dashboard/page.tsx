@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { adminApi, type AnalyticsSummary } from '../../lib/api';
+import PriceRefreshCard from '../prices/PriceRefreshCard';
 
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
 const DAY = 24 * 3600 * 1000;
@@ -69,6 +70,8 @@ export default function AdminDashboard() {
           <option value={90}>Last 90 days</option>
         </select>
       </div>
+
+      <PriceRefreshCard />
 
       {error && <div className="alert alert-error mb-3 py-2 text-sm">{error}</div>}
       {loading && <div className="py-12 text-center"><span className="loading loading-spinner loading-md" /></div>}
