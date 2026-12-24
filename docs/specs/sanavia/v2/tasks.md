@@ -87,7 +87,7 @@
 - [x] **T9.7 Homepage tiles, finder and admin pickers.** (FR-47)
   - **Files:** `app/page.tsx`, `components/finder/FinderView.tsx`, `app/admin/components/ProductForm.tsx`, `app/admin/components/QuickAddLink.tsx`.
   - **Verify:** homepage shows groups; the admin product form cannot pick a group; finder category filter is grouped.
-- [ ] **T9.8 Importer uses type slugs from the tree.** (FR-48)
+- [x] **T9.8 Importer uses type slugs from the tree.** (FR-48)
   - **Files:** `services/feeds/classify.js`, `test/feeds.test.js`.
   - **Verify:** dry run of `scripts/importFeeds.js` shows the same or more products than before, each mapped to an existing type slug; no Tier 2 product is selected.
 - [ ] **T9.9 Phase 9 QA and go-live.**

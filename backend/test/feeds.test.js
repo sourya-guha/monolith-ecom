@@ -48,7 +48,7 @@ test('maps to existing categories only, per store group', () => {
   assert.deepStrictEqual(classify(item('kurlon.com', 'Pure Coir Mattress')), { category: 'mattress' });
   assert.deepStrictEqual(classify(item('boldfit.com', 'Butterfly 5mm Yoga Mat - Black')), { category: 'yoga-mat' });
   // no matching category: not stored
-  assert.strictEqual(classify(item('purenutrition.in', 'Magnesium Glycinate 550mg - 120 Tablets')).skip, 'no matching category');
+  assert.strictEqual(classify(item('purenutrition.in', 'Hibiscus Powder 100g')).skip, 'no matching category');
   assert.strictEqual(classify(item('boldfit.com', 'Running Jacket - Olive', { type: 'Jackets' })).skip, 'no matching category');
   assert.strictEqual(classify(item('gonoise.com', 'Noise Buds VS102', { type: 'Wireless Earbuds' })).skip, 'no matching category');
   // a sleep rule does not fire for a supplement store
@@ -66,7 +66,7 @@ test('content rules and non-products are dropped', () => {
   assert.strictEqual(skip('purenutrition.in', 'Strength Combo: Creatine + Whey Protein Blend'), 'not a standalone product');
   assert.strictEqual(skip('gonoise.com', 'NoiseFit Twist Go Smart Watch - REF'), 'not a standalone product');
   assert.strictEqual(skip('gonoise.com', 'Noise 18 MM Metal Strap for Diva Smartwatch'), 'accessory');
-  assert.strictEqual(skip('kurlon.com', 'Waterproof Mattress Protector'), 'accessory');
+  assert.strictEqual(skip('kurlon.com', 'Mattress Cover Sheet'), 'accessory');
   assert.strictEqual(skip('kurlon.com', 'Pure Coir Mattress', { images: [] }), 'no image');
 });
 
@@ -121,4 +121,63 @@ test('importStore: dry run writes nothing; commit creates published products, re
 
 test('importStore: unknown store is an error', async () => {
   await assert.rejects(importStore('nope.com', { items: [] }), /No store with domain nope\.com/);
+});
+
+// ---- T9.8: classifier follows the category tree ----
+const { RULES, TIER1_TYPES, leadText } = require('../services/feeds/classify');
+const { TREE } = require('../seed/categoryTree');
+
+test('every classifier rule points at a Tier 1 type slug of the tree', () => {
+  const tier2 = new Set(TREE.filter((g) => g.tier === 2).flatMap((g) => [g.slug, ...g.types.map((t) => t.slug)]));
+  const groups = new Set(TREE.map((g) => g.slug));
+  for (const r of RULES) {
+    assert.ok(TIER1_TYPES.has(r.category), r.category);
+    assert.ok(!groups.has(r.category) && !tier2.has(r.category), r.category);
+  }
+});
+
+test('new tree types: nutrients by leading ingredient, gear by keyword; v1 mappings unchanged', () => {
+  const cat = (d, t, o) => classify(item(d, t, o)).category;
+  assert.strictEqual(cat('purenutrition.in', 'Magnesium Glycinate 550mg - 120 Tablets'), 'magnesium');
+  assert.strictEqual(cat('purenutrition.in', 'Calcium Magnesium Zinc with Vitamin D3, Vitamin K2 - 120 Veg Tablets'), 'calcium');
+  assert.strictEqual(cat('purenutrition.in', 'Chelated Magnesium Complex Elemental Magnesium - 440mg'), 'magnesium');
+  assert.strictEqual(cat('swisse.co.in', 'Swisse Vitamin D'), 'vitamin-d3');
+  assert.strictEqual(cat('purenutrition.in', 'Micronised Creatine Monohydrate Powder - Unflavored | 250g'), 'creatine');
+  assert.strictEqual(cat('purenutrition.in', 'Pure Beta Alanine Powder 200g | Pre-Workout Supplement'), 'beta-alanine');
+  assert.strictEqual(cat('boldfit.com', 'BoldGun Turbo Massage Gun', { type: 'Massager' }), 'massage-gun');
+  assert.strictEqual(cat('boldfit.com', 'Heavy Resistance Band Blue (60-75 kg)'), 'resistance-bands');
+  assert.strictEqual(cat('sleepycat.in', 'Memory Foam Mattress Topper'), 'mattress-topper');
+  assert.strictEqual(cat('kurlon.com', 'Waterproof Mattress Protector'), 'mattress-protector');
+  // passing mentions don't count: "+ Zinc" doesn't make it a zinc product
+  assert.strictEqual(cat('purenutrition.in', 'Vitamin C with Amla Extract + Zinc - 60 Tablets'), 'vitamin-c');
+  assert.strictEqual(classify(item('purenutrition.in', 'Biotin Shampoo with Provitamin B5 | 250ml')).skip, 'not a supplement');
+  assert.strictEqual(classify(item('steadfastnutrition.in', 'Electrolytes Fridge Magnet')).skip, 'not a supplement');
+  // v1 rules still win
+  assert.strictEqual(cat('purenutrition.in', 'Whey Protein Isolate - 1kg'), 'protein');
+  assert.strictEqual(cat('neuherbs.com', 'Neuherbs Multivitamin with Zinc'), 'multivitamin');
+  assert.strictEqual(leadText({ title: 'Pure Nutrition Organic Moringa 1200mg', vendor: 'Pure Nutrition' }), 'moringa 1200mg');
+});
+
+test('no Tier 2 product is selected', () => {
+  const items = [
+    ['purenutrition.in', 'Spirulina Tablets for Weight Management'],
+    ['purenutrition.in', 'Kids Calcium Gummies'],
+    ['purenutrition.in', 'Prenatal Iron with Folic Acid'],
+    ['purenutrition.in', 'Ashwagandha Stamina Blend'],
+    ['purenutrition.in', 'Thyroid Support Selenium'],
+    ['purenutrition.in', 'Garcinia Cambogia 500mg'],
+    ['purenutrition.in', 'Magnesium Glycinate 550mg - 120 Tablets'],
+  ].map(([d, t]) => item(d, t));
+  const { selected, skipped } = selectProducts(items);
+  assert.deepStrictEqual(selected.map((s) => s.category), ['magnesium']);
+  assert.strictEqual(skipped['content rules'], 6);
+});
+
+test('importStore: a product of a new tree type is created once that type exists', async () => {
+  await Store.create({ name: 'Pure Nutrition', slug: 'pure-nutrition', domain: 'purenutrition.in', cuelinks: { campaignId: 9, accessStatus: 'open' } });
+  await Category.create({ name: 'Magnesium', slug: 'magnesium' });
+  const r = await importStore('purenutrition.in', { commit: true, throttleMs: 0, items: [raw('Magnesium Glycinate 550mg - 120 Tablets')] });
+  assert.strictEqual(r.failed, 0, JSON.stringify(r.errors));
+  const p = await Product.findOne({}).populate('categoryId').lean();
+  assert.strictEqual(p.categoryId.slug, 'magnesium');
 });
