@@ -9,12 +9,11 @@ import { Markdown } from '../../lib/markdown';
 import JsonLd from '../../components/JsonLd';
 import { breadcrumbLd, faqLd } from '../../lib/seo';
 
-// Category data is cached for an hour; the finder reads live results per request via searchParams.
-export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  return [];
-}
+// Rendered per request: the finder reads the filters from searchParams and fetches live results
+// (no-store). The category list itself is cached by its fetch (see lib/catalog.ts).
+// Do NOT add generateStaticParams here: it makes Next treat the page as static, and the
+// searchParams / no-store reads then fail at runtime with DYNAMIC_SERVER_USAGE (HTTP 500).
+export const dynamic = 'force-dynamic';
 
 type Params = Promise<{ slug: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
