@@ -96,7 +96,7 @@
 
 ## Phase 10: Facts and scoring formulas (workstream C1, C2)
 
-- [ ] **T10.0 Protein evidence library.** (spec C0, design W9)
+- [x] **T10.0 Protein evidence library.** *(done 2026-12-24, Agent C: 19 sources, E1 7 · E2 4 · E2-p 4 · E4 4; gaps G1–G9 flagged)* (spec C0, design W9)
   - **Files:** new `docs/specs/sanavia/v2/evidence/protein-powder.md`.
   - **Do:** research the open internet for the most trusted sources (E1–E3 first) on: protein needs for adults (ICMR-NIN), protein quality by source (FAO/WHO PDCAAS / DIAAS data for whey, casein, egg, soy, pea, rice, blends, yeast/fungal protein), label rules (FSSAI), evidence on supplement label accuracy and contamination, independent certification schemes. Fetch every URL, record title, publisher, level, accessed date and a short quote of the passage it supports. Mark gaps and weak evidence plainly.
   - **Verify:** every row has a URL that was opened successfully; ≥ 2 E1 and ≥ 2 E2 sources; no brand, store, forum or AI-summary source.
@@ -104,11 +104,11 @@
   - **Files:** `models/Product.js` (+`sourceHash`, `factSources` {level,url,at}, `verifications`, `popularity`, `scoreCoverage`, `picks`), `services/feeds/importFeed.js`, `services/feeds/refresh.js`.
   - **Do:** on import and on refresh, hash the store text, and when the hash changes run label extraction **in memory**; store only the facts and the hash. Never store the text.
   - **Verify:** test: after import, no field of the product document contains the store text; changing the fixture text reruns extraction, an unchanged one doesn't.
-- [ ] **T10.2 Label-fact extraction + protein parser.** (FR-51, design W9)
+- [x] **T10.2 Label-fact extraction + protein parser.** *(done 2026-12-24, Agent C: 26 real + 4 synthetic fixtures; hit rate in progress/c.md)* (FR-51, design W9)
   - **Files:** new `services/feeds/facts/index.js`, `facts/protein-powder.js`, new `models/FactReview.js`, new `scripts/extractFacts.js`, `test/facts.protein.test.js` (≥ 15 real label-panel fixtures, taken from feed text and kept only as test fixtures).
   - **Do:** match label-panel rows only (`Protein (g)`, `Serving size`, `Servings per container`, ingredient list for protein source). A marketing sentence must never produce a fact (include such fixtures as negative tests).
   - **Verify:** fixture tests pass, including the negative ones; `scripts/extractFacts.js --type protein-powder` dry run prints the hit rate per key. **Report the hit rate to the owner** (decides spec open question 1).
-- [ ] **T10.3 Scoring methods and coverage rule.** (FR-53, FR-54, design W10)
+- [x] **T10.3 Scoring methods and coverage rule.** *(done 2026-12-24, Agent C)* (FR-53, FR-54, design W10)
   - **Files:** `services/scoring.js`, `test/scoring.methods.test.js`.
   - **Do:** `percentile`, `value`, `lookup`, `bool`, `target`, `manual`; coverage ≥ 0.70 else `sanaviaScore:null`; only `scoring.status==='approved'` categories score. Keep v1 behaviour for `source:'computed'`.
   - **Verify:** tests for each method and the coverage boundary (0.69 → null, 0.70 → score); existing scoring tests still pass.

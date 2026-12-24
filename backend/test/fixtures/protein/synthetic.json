@@ -1,0 +1,45 @@
+{
+ "_note": "SYNTHETIC test fixtures, written by hand (T10.2) in typical Indian label-panel formats. Not real products. The real feeds have almost no nutrition tables, so these exercise the table path and the negative rules.",
+ "fixtures": [
+  {
+   "id": "synthetic/whey-concentrate-table",
+   "storeUrl": "https://www.example-store.in/products/synthetic-whey",
+   "html": "<p>Fuel your gains with the cleanest whey in India!</p>\n<h3>Nutrition Information</h3>\n<table><tr><th>Nutrients</th><th>Per 100 g</th><th>Per Serving (33 g)</th></tr><tr><td>Energy (kcal)</td><td>390</td><td>129</td></tr><tr><td>Protein (g)</td><td>75.8</td><td>25</td></tr><tr><td>Carbohydrate (g)</td><td>8</td><td>2.6</td></tr><tr><td>Total Sugars (g)</td><td>3</td><td>1</td></tr><tr><td>Added Sugars (g)</td><td>0</td><td>0</td></tr></table>\n<p>Servings per container: 30</p>\n<p>Ingredients: Whey Protein Concentrate, Cocoa Powder, Emulsifier (INS 322), Sweetener (INS 955).</p>",
+   "expected": {
+    "proteinPerServingG": { "value": 25, "confidence": "high" },
+    "proteinPer100g": { "value": 75.8, "confidence": "high" },
+    "servingSizeG": { "value": 33, "confidence": "high" },
+    "servingsPerPack": { "value": 30, "confidence": "high" },
+    "addedSugarG": { "value": 0, "confidence": "high" },
+    "proteinSource": { "value": "whey-concentrate", "confidence": "high" }
+   }
+  },
+  {
+   "id": "synthetic/pea-rice-per-serving-header",
+   "storeUrl": "https://www.example-store.in/products/synthetic-plant",
+   "html": "<p>Nutritional information per serving (35 g)</p>\n<ul><li>Protein: 24 g</li><li>Added sugar: 1.2 g</li></ul>\n<p>Servings Per Pack: 28</p>\n<p>Ingredients: Pea Protein Isolate (70%), Brown Rice Protein (30%), Cocoa Powder, Stevia.</p>\n<p>No added sugar, no nonsense, just 24g of plant power per scoop.</p>",
+   "expected": {
+    "proteinPerServingG": { "value": 24, "confidence": "high" },
+    "servingSizeG": { "value": 35, "confidence": "high" },
+    "servingsPerPack": { "value": 28, "confidence": "high" },
+    "addedSugarG": { "value": 1.2, "confidence": "high" },
+    "proteinSource": { "value": "pea-rice", "confidence": "high" }
+   }
+  },
+  {
+   "id": "synthetic/yeast-no-header",
+   "storeUrl": "https://www.example-store.in/products/synthetic-yeast",
+   "html": "<p>Protein (g): 22</p>\n<p>Ingredients: Yeast Protein (Saccharomyces cerevisiae), Cocoa Powder, Natural Flavour.</p>",
+   "expected": {
+    "proteinPerServingG": { "value": 22, "confidence": "low" },
+    "proteinSource": { "value": "yeast", "confidence": "high" }
+   }
+  },
+  {
+   "id": "synthetic/marketing-only",
+   "storeUrl": "https://www.example-store.in/products/synthetic-hype",
+   "html": "<p>Packed with 30g protein per scoop!</p>\n<p>Zero added sugar. Made with 100% whey isolate.</p>\n<p>Why choose us: 24g protein in every scoop and 30 servings of pure gains</p>\n<p>Get 25 servings of pure gains: shop now</p>\n<p>Ingredients you can trust, sourced from New Zealand grass-fed whey isolate.</p>\n<p>Serving suggestion: blend with banana and 2 scoops of ice cream</p>",
+   "expected": {}
+  }
+ ]
+}

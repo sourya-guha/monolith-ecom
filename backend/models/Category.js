@@ -16,6 +16,10 @@ const scoreConfigSchema = new mongoose.Schema({
   weight: { type: Number, default: 1 },
   source: { type: String, enum: ['manual', 'computed'], default: 'manual' },
   specKey: String, // computed only: the specField it scores (defaults to a match on key)
+  // v2 (FR-53, design W10). No method = v1 behaviour (source decides).
+  method: { type: String, enum: ['percentile', 'value', 'lookup', 'bool', 'target', 'manual'] },
+  params: mongoose.Schema.Types.Mixed, // lookup table, target range, better, missingAs, verifiedBy…
+  reference: { id: String, title: String, url: String }, // evidence entry: why this factor matters
 }, { _id: false });
 
 const categorySchema = new mongoose.Schema({
