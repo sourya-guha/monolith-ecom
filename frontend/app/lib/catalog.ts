@@ -159,3 +159,30 @@ export async function getCardsBySlugs(slugs: string[]): Promise<ProductCardData[
   const parts = await Promise.all(chunks.map((c) => getJson<{ items: ProductCardData[] }>(`/public/compare?ids=${encodeURIComponent(c.join(','))}`, { revalidate: 1800 })));
   return parts.flatMap((r) => (r.ok && Array.isArray(r.data.items) ? r.data.items : []));
 }
+
+// ---- Category tree (v2, design W8): /categories/:slug ----
+export interface CategoryRef { name: string; slug: string; tier: 1 | 2 }
+
+export interface CategoryChild {
+  name: string;
+  slug: string;
+  icon?: string | null;
+  productCount: number;
+  minPrice: number | null;
+  topPick: ProductCardData | null;
+}
+
+export interface CategoryDetail {
+  category: CatalogCategory & { kind: 'group' | 'type'; tier: 1 | 2; parent: CategoryRef | null; productCount?: number; minPrice?: number | null };
+  children: CategoryChild[];
+  topProducts: ProductCardData[];
+  guides: Pick<ArticleItem, '_id' | 'title' | 'slug' | 'excerpt' | 'cover' | 'publishedAt' | 'updatedAt'>[];
+  picks: { key: string; label?: string; rank?: string }[];
+}
+
+/** `null` = not found or hidden (404); `undefined` = API unreachable. */
+export async function getCategory(slug: string): Promise<CategoryDetail | null | undefined> {
+  const r = await getJson<CategoryDetail>(`/public/categories/${encodeURIComponent(slug)}`, { revalidate: 600 });
+  if (r.ok && r.data?.category) return r.data;
+  return r.ok || r.status === 404 ? null : undefined;
+}

@@ -81,7 +81,7 @@
 - [x] **T9.5 Mega menu and footer.** (FR-43, FR-47)
   - **Files:** `frontend/app/lib/categories.ts`, `components/Header.tsx`, `components/HeaderClient.tsx`, `components/Footer.tsx`.
   - **Verify:** desktop shows groups with ≤ 5 types each and "See all"; mobile accordion; Esc and keyboard navigation work; nothing hidden appears.
-- [ ] **T9.6 Group page, breadcrumbs, index rules.** (FR-44 to FR-46)
+- [x] **T9.6 Group page, breadcrumbs, index rules.** (FR-44 to FR-46)
   - **Files:** `frontend/app/c/[slug]/page.tsx` (+ `GroupPage`, `TypePage` components), `lib/seo.ts` (BreadcrumbList), `app/sitemap.ts`, `app/p/[slug]/page.tsx` (noindex when `!indexable`).
   - **Verify:** group page renders type cards with counts and "from ₹X"; type page breadcrumb Home › Group › Type; Tier 2 page has `noindex`; sitemap has no hidden types, no Tier 2 and no thin products.
 - [ ] **T9.7 Homepage tiles, finder and admin pickers.** (FR-47)
