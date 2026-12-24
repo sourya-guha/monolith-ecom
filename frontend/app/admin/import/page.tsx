@@ -6,9 +6,9 @@ import { Download, Upload } from 'lucide-react';
 import { adminApi, type ImportCommitResult, type ImportPreview } from '../../lib/api';
 
 const SAMPLE = [
-  'product_slug,title,brand,category_slug,image_url,store_url,price,mrp,in_stock,spec.protein_per_serving_g',
-  ',Whey Protein 1kg,ExampleBrand,protein,https://example.com/whey.jpg,https://www.example-store.com/whey-1kg,2499,2999,true,24',
-  'creatine-200g,Creatine Monohydrate 200g,ExampleBrand,protein,,https://www.example-store.com/creatine,799,,true,',
+  'product_slug,title,brand,category_slug,image_url,store_url,price,mrp,in_stock,spec.proteinPerServingG,spec.servingSizeG,spec.servingsPerPack',
+  ',Whey Protein 1kg,ExampleBrand,protein,https://example.com/whey.jpg,https://www.example-store.com/whey-1kg,2499,2999,true,24,32,30',
+  'creatine-200g,Creatine Monohydrate 200g,ExampleBrand,protein,,https://www.example-store.com/creatine,799,,true,,,',
 ].join('\n') + '\n';
 
 const MAX_BYTES = 1024 * 1024;
