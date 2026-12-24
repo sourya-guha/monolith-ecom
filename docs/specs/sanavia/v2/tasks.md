@@ -100,7 +100,7 @@
   - **Files:** new `docs/specs/sanavia/v2/evidence/protein-powder.md`.
   - **Do:** research the open internet for the most trusted sources (E1–E3 first) on: protein needs for adults (ICMR-NIN), protein quality by source (FAO/WHO PDCAAS / DIAAS data for whey, casein, egg, soy, pea, rice, blends, yeast/fungal protein), label rules (FSSAI), evidence on supplement label accuracy and contamination, independent certification schemes. Fetch every URL, record title, publisher, level, accessed date and a short quote of the passage it supports. Mark gaps and weak evidence plainly.
   - **Verify:** every row has a URL that was opened successfully; ≥ 2 E1 and ≥ 2 E2 sources; no brand, store, forum or AI-summary source.
-- [ ] **T10.1 Label facts, not descriptions.** (FR-50, FR-51a)
+- [x] **T10.1 Label facts, not descriptions.** (FR-50, FR-51a) *(done 2026-12-25: model by Agent C, import/refresh wiring by the orchestrator, test/labelFacts.wiring.test.js; popularity/picks fields move to T10.5)*
   - **Files:** `models/Product.js` (+`sourceHash`, `factSources` {level,url,at}, `verifications`, `popularity`, `scoreCoverage`, `picks`), `services/feeds/importFeed.js`, `services/feeds/refresh.js`.
   - **Do:** on import and on refresh, hash the store text, and when the hash changes run label extraction **in memory**; store only the facts and the hash. Never store the text.
   - **Verify:** test: after import, no field of the product document contains the store text; changing the fixture text reruns extraction, an unchanged one doesn't.

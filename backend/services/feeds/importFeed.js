@@ -8,6 +8,7 @@ const Store = require('../../models/Store');
 const { fetchAllProducts, normalise } = require('./shopify');
 const { selectProducts } = require('./classify');
 const { upsertOffer } = require('../offerUpsert');
+const { syncLabelFacts, categorySlugLookup } = require('./facts');
 const { uniqueSlug } = require('../slug');
 
 // Feeds use internal vendor labels; show the real brand.
@@ -42,6 +43,9 @@ async function importStore(domain, { commit = false, throttleMs = 200, log = () 
   const { selected, skipped } = selectProducts(raw.map((p) => normalise(domain, p)).filter(Boolean));
   const categories = new Map((await Category.find({}).select('slug').lean()).map((c) => [c.slug, c._id]));
   const brand = BRAND[domain];
+  // Store text by handle, in memory only (FR-50): used for label facts, never saved.
+  const bodies = new Map(raw.filter((p) => p && p.handle).map((p) => [p.handle, p.body_html]));
+  const slugFor = categorySlugLookup();
 
   const report = { domain, feedProducts: raw.length, selected: selected.length, created: 0, updated: 0, inactive: 0, failed: 0, skipped, errors: [] };
   let last = 0;
@@ -73,6 +77,7 @@ async function importStore(domain, { commit = false, throttleMs = 200, log = () 
         price: item.price, mrp: item.mrp, inStock: item.inStock, source: 'feed',
       });
       if (res.code >= 400) throw new Error(res.body.message);
+      await syncLabelFacts(productId, bodies.get(item.handle), { url: item.storeUrl, slugFor });
       existing ? report.updated++ : report.created++;
       if (res.body.offer.status !== 'active') report.inactive++;
       log(`  ${existing ? 'updated' : 'created'} [${category}] ${displayTitle(item)} ₹${item.price}`);

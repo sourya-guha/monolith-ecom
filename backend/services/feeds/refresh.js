@@ -7,6 +7,8 @@ const shopify = require('./shopify');
 const { FEED_STORES } = require('./stores');
 const { recomputeProduct, recordPriceChange } = require('../pricing');
 const { invalidateCatalog } = require('../../utils/cache');
+const { recomputeVisibility, recomputeIndexable } = require('../categoryTree');
+const { syncLabelFacts, categorySlugLookup } = require('./facts');
 
 const ANOMALY_RATIO = 0.70; // FR-32
 const GONE_AFTER = 3; // FR-33: missing from 3 successful fetches in a row
@@ -89,6 +91,8 @@ async function refreshPrices({
   };
   const errors = [];
   const touched = new Set();
+  const slugFor = categorySlugLookup();
+  summary.factsUpdated = 0;
 
   for (const domain of stores) {
     summary.stores++;
@@ -164,7 +168,21 @@ async function refreshPrices({
       if (priceChanged || stockChanged) await recordPriceChange(offer, prev);
       if (priceChanged || stockChanged || statusChanged) touched.add(String(offer.productId));
     }
-    // TODO(orchestrator, T10.1): when the store text hash changes, re-extract label facts in memory (W9 step 5).
+    // W9 step 5 / T10.1: re-extract label facts when the store text changed. The text stays in memory.
+    const bodies = new Map(items.filter((p) => p && p.handle).map((p) => [String(p.handle).toLowerCase(), p.body_html]));
+    const seen = new Set();
+    for (const offer of offers) {
+      const ref = parseStoreUrl(offer.storeUrl);
+      const key = String(offer.productId);
+      if (!ref || seen.has(key)) continue;
+      seen.add(key);
+      try {
+        const plan = await syncLabelFacts(offer.productId, bodies.get(ref.handle), { url: offer.storeUrl, slugFor });
+        if (plan) { summary.factsUpdated++; if (plan.set.length) touched.add(key); }
+      } catch (e) {
+        errors.push({ scope: `${domain} facts`, message: e.message });
+      }
+    }
     log(`${domain}: ${offers.length} offers`);
   }
 
@@ -175,7 +193,14 @@ async function refreshPrices({
   }
   if (touched.size) await invalidateCatalog({ slugs }); // clears caches and revalidates the product pages
 
-  // TODO(orchestrator): call recomputeVisibility() here after merge with phase-2-b
+  // FR-42 / FR-46: product counts and stock may have changed, so visibility and thin-page flags too.
+  try {
+    await recomputeVisibility();
+    await recomputeIndexable();
+    await invalidateCatalog();
+  } catch (e) {
+    errors.push({ scope: 'visibility', message: e.message });
+  }
 
   summary.ms = Date.now() - started;
   const status = summary.storesFailed === 0 ? 'ok' : (summary.storesFailed < summary.stores ? 'partial' : 'failed');

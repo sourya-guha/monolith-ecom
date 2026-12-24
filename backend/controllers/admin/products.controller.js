@@ -77,7 +77,7 @@ exports.get = async (req, res, next) => {
 exports.create = async (req, res, next) => {
   try {
     const b = req.body;
-    if (!(await Category.exists({ _id: b.categoryId }))) return res.status(422).json({ message: 'Category not found', field: 'categoryId' });
+    if (!(await Category.exists({ _id: b.categoryId, kind: { $ne: 'group' } }))) return res.status(422).json({ message: 'Category not found (products go in a type, not a group)', field: 'categoryId' });
     const slug = b.slug ? slugify(b.slug) : await uniqueSlug(`${b.brand || ''} ${b.title}`, (s) => Product.exists({ slug: s }));
     if (b.slug && await Product.exists({ slug })) return res.status(409).json({ message: 'Slug already in use', field: 'slug' });
     const product = await Product.create({ ...b, slug, publishedAt: b.status === 'published' ? new Date() : undefined });
@@ -92,7 +92,7 @@ exports.update = async (req, res, next) => {
     const product = await Product.findById(req.params.id);
     if (!product) return notFound(res);
     const b = req.body;
-    if (b.categoryId && !(await Category.exists({ _id: b.categoryId }))) return res.status(422).json({ message: 'Category not found', field: 'categoryId' });
+    if (b.categoryId && !(await Category.exists({ _id: b.categoryId, kind: { $ne: 'group' } }))) return res.status(422).json({ message: 'Category not found (products go in a type, not a group)', field: 'categoryId' });
     const oldSlug = product.slug;
     const oldCategory = product.categoryId;
     if (b.slug) {

@@ -31,8 +31,8 @@ async function resolveProduct(body) {
   const d = body.product;
   if (!d || typeof d !== 'object') return { error: ['productId or product is required', 'productId', 400] };
   if (!d.title || !String(d.title).trim()) return { error: ['product.title is required', 'product.title', 400] };
-  if (!d.categoryId || !mongoose.isValidObjectId(d.categoryId) || !(await Category.exists({ _id: d.categoryId }))) {
-    return { error: ['product.categoryId must be an existing category', 'product.categoryId', 422] };
+  if (!d.categoryId || !mongoose.isValidObjectId(d.categoryId) || !(await Category.exists({ _id: d.categoryId, kind: { $ne: 'group' } }))) {
+    return { error: ['product.categoryId must be an existing product type (not a group)', 'product.categoryId', 422] };
   }
   const slug = await uniqueSlug(`${d.brand || ''} ${d.title}`, (s) => Product.exists({ slug: s }));
   const product = await Product.create({

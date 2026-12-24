@@ -75,4 +75,30 @@ function hitRate(results, keys) {
   return out;
 }
 
-module.exports = { extractFacts, hashText, parserFor, planFactWrites, applyFacts, hitRate, PARSERS };
+// Import / refresh hook (T10.1): re-extracts label facts when the store text changed.
+// `html` is used in memory only and never written. Returns null when nothing ran.
+// `slugFor(categoryId)` maps a product's category to its slug (the caller caches it).
+async function syncLabelFacts(productId, html, { url, slugFor } = {}) {
+  if (!html) return null;
+  const Product = require('../../../models/Product');
+  const product = await Product.findById(productId);
+  if (!product) return null;
+  const slug = await slugFor(product.categoryId);
+  if (!parserFor(slug)) return null;
+  const sourceHash = hashText(html);
+  if (product.sourceHash === sourceHash) return null;
+  return applyFacts(product, extractFacts(slug, html), { url, sourceHash });
+}
+
+// Cached categoryId -> slug lookup for syncLabelFacts.
+function categorySlugLookup() {
+  const Category = require('../../../models/Category');
+  const cache = new Map();
+  return async (id) => {
+    const k = String(id);
+    if (!cache.has(k)) cache.set(k, (await Category.findById(id).select('slug').lean())?.slug || null);
+    return cache.get(k);
+  };
+}
+
+module.exports = { extractFacts, hashText, parserFor, planFactWrites, applyFacts, hitRate, syncLabelFacts, categorySlugLookup, PARSERS };
