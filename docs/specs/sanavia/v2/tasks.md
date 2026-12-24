@@ -84,7 +84,7 @@
 - [x] **T9.6 Group page, breadcrumbs, index rules.** (FR-44 to FR-46)
   - **Files:** `frontend/app/c/[slug]/page.tsx` (+ `GroupPage`, `TypePage` components), `lib/seo.ts` (BreadcrumbList), `app/sitemap.ts`, `app/p/[slug]/page.tsx` (noindex when `!indexable`).
   - **Verify:** group page renders type cards with counts and "from ₹X"; type page breadcrumb Home › Group › Type; Tier 2 page has `noindex`; sitemap has no hidden types, no Tier 2 and no thin products.
-- [ ] **T9.7 Homepage tiles, finder and admin pickers.** (FR-47)
+- [x] **T9.7 Homepage tiles, finder and admin pickers.** (FR-47)
   - **Files:** `app/page.tsx`, `components/finder/FinderView.tsx`, `app/admin/components/ProductForm.tsx`, `app/admin/components/QuickAddLink.tsx`.
   - **Verify:** homepage shows groups; the admin product form cannot pick a group; finder category filter is grouped.
 - [ ] **T9.8 Importer uses type slugs from the tree.** (FR-48)

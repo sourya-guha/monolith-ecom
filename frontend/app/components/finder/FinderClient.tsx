@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { SlidersHorizontal, X } from 'lucide-react';
 import type { SpecField } from '../../lib/api';
 import type { StoreRef } from '../../lib/types';
+import CategoryOptions, { type PickerCategory } from '../CategoryOptions';
 import {
   GOAL_OPTIONS, SORT_OPTIONS, finderHref, formatRange, parseRange, splitList, withChanges, type FinderParams,
 } from '../../lib/finder';
@@ -156,7 +157,8 @@ function SpecFilter({ f }: { f: SpecField }) {
 }
 
 export interface FilterPanelProps {
-  categories: { name: string; slug: string }[];
+  /** Flat list incl. groups; the select shows types only, grouped (FR-47). */
+  categories: PickerCategory[];
   specFields: SpecField[];
   brands: { name: string; count: number }[];
   stores: StoreRef[];
@@ -234,7 +236,7 @@ export function FilterPanel({ categories, specFields, brands, stores, priceRange
               <label htmlFor={ids.cat} className={`block ${legend}`}>Category</label>
               <select id={ids.cat} value={params.category || ''} onChange={(e) => navigate({ category: e.target.value || null })} className={field}>
                 <option value="">All categories</option>
-                {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+                <CategoryOptions categories={categories} valueKey="slug" />
               </select>
             </div>
           )}

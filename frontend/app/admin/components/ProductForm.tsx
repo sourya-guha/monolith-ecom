@@ -14,6 +14,7 @@ import {
   type SupplementInfo,
 } from '../../lib/api';
 import StringList from './StringList';
+import CategoryOptions from '../../components/CategoryOptions';
 import QuickAddLink from './QuickAddLink';
 
 type SpecValue = string | number | boolean | null;
@@ -196,7 +197,7 @@ export default function ProductForm({ productId }: { productId?: string }) {
               <label className="text-xs">Category *
                 <select className="select select-bordered select-sm w-full" value={form.categoryId} onChange={(e) => set('categoryId', e.target.value)}>
                   <option value="">Select…</option>
-                  {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+                  <CategoryOptions categories={categories} valueKey="_id" />
                 </select>
               </label>
               <label className="flex items-end gap-2 pb-1 text-sm">

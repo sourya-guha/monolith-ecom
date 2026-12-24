@@ -35,7 +35,7 @@ export default async function FinderView({ params, basePath = '/products', lockC
       <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <aside aria-label="Product filters" className="lg:sticky lg:top-24 lg:self-start">
           <FilterPanel
-            categories={cats.map((c) => ({ name: c.name, slug: c.slug }))}
+            categories={cats.map((c) => ({ _id: c._id, name: c.name, slug: c.slug, parentId: c.parentId ?? null, kind: (c as { kind?: string }).kind }))}
             specFields={specFields}
             brands={list.facets.brands}
             stores={stores}
