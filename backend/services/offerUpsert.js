@@ -81,7 +81,7 @@ async function upsertOffer(b = {}) {
       inStock: b.inStock === undefined ? true : !!b.inStock,
       status: active ? 'active' : 'inactive',
       inactiveReason: active ? null : (affiliated ? 'store' : 'unaffiliated'),
-      lastCheckedAt: new Date(), source: b.source === 'import' ? 'import' : 'manual',
+      lastCheckedAt: new Date(), source: ['import', 'feed'].includes(b.source) ? b.source : 'manual',
     };
 
     const existing = await Offer.findOne({ productId: product._id, storeId: store._id });
