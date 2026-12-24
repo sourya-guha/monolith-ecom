@@ -1,5 +1,20 @@
 const mongoose = require('mongoose');
 
+// Where a spec value came from: L = the product's label panel, E4 = independent test, admin = typed in.
+const factSourceSchema = new mongoose.Schema({
+  level: { type: String, enum: ['L', 'E4', 'admin'], required: true },
+  url: String,
+  at: { type: Date, default: Date.now },
+}, { _id: false });
+
+// A listing in an independent registry (validated BP list, IFOS, Informed Sport, NSF, USP, lab test).
+const verificationSchema = new mongoose.Schema({
+  registry: { type: String, enum: ['stride-bp', 'ifos', 'informed-sport', 'nsf', 'usp', 'lab-test'], required: true },
+  status: { type: String, enum: ['listed', 'passed', 'failed'], required: true },
+  url: String,
+  checkedAt: { type: Date, default: Date.now },
+}, { _id: false });
+
 const productSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true },
   slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
@@ -29,6 +44,11 @@ const productSchema = new mongoose.Schema({
   lowestOfferId: { type: mongoose.Schema.Types.ObjectId, ref: 'Offer' },
   offerCount: { type: Number, default: 0 },
   valueMetric: Number,
+  // v2 facts (FR-50, FR-51, FR-51a, FR-54). The store's product text is never stored: only its hash.
+  sourceHash: String, // sha1 of the store text the label facts were read from
+  factSources: { type: Map, of: factSourceSchema, default: {} }, // spec key -> where that fact came from
+  verifications: [verificationSchema],
+  scoreCoverage: Number, // 0-1: share of score weight that had data
   status: { type: String, enum: ['draft', 'published'], default: 'draft' },
   publishedAt: Date,
 }, { timestamps: true });
