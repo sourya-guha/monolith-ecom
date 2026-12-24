@@ -24,7 +24,7 @@ exports.update = async (req, res, next) => {
     const offer = await Offer.findById(req.params.id);
     if (!offer) return bad(res, 'Offer not found', null, 404);
     const b = req.body || {};
-    const oldPrice = offer.price;
+    const prev = { oldPrice: offer.price, oldInStock: offer.inStock };
     if (b.price !== undefined) {
       const p = Number(b.price);
       if (!Number.isFinite(p) || p < 0) return bad(res, 'price must be a number >= 0', 'price');
@@ -45,7 +45,7 @@ exports.update = async (req, res, next) => {
       } else { offer.status = 'inactive'; offer.inactiveReason = 'manual'; }
     }
     await offer.save();
-    await recordPriceChange(offer, oldPrice);
+    await recordPriceChange(offer, prev);
     const product = await recomputeProduct(offer.productId);
     await invalidateCatalog({ slugs: [product?.slug], offerIds: [offer._id] });
     res.json({ offer: present(offer) });

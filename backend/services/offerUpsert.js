@@ -88,14 +88,14 @@ async function upsertOffer(b = {}) {
     let offer;
     const created = !existing;
     if (existing) {
-      const oldPrice = existing.price;
+      const prev = { oldPrice: existing.price, oldInStock: existing.inStock };
       existing.set(fields);
       await existing.save();
       offer = existing;
-      await recordPriceChange(offer, oldPrice);
+      await recordPriceChange(offer, prev);
     } else {
       offer = await Offer.create({ productId: product._id, storeId: store._id, ...fields });
-      await recordPriceChange(offer, null);
+      await recordPriceChange(offer, {});
     }
 
     const updated = await recomputeProduct(product._id);

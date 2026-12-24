@@ -34,7 +34,7 @@
 - [x] **T8.1 Model fields.** (FR-31, FR-32, FR-33)
   - **Files:** `models/PriceHistory.js` (+`storeId`, `inStock` default true), `models/Offer.js` (+`missingCount` default 0, `pendingPrice` default null, `inactiveReason` + `'gone'`), new `models/JobRun.js` (TTL 180 days).
   - **Verify:** existing tests pass; a JobRun saves and its TTL index exists.
-- [ ] **T8.2 One price-history writer.** (FR-31)
+- [x] **T8.2 One price-history writer.** (FR-31)
   - **Files:** `services/pricing.js`, `services/offerUpsert.js`, `services/feeds/importFeed.js`, tests.
   - **Do:** `recordPriceChange(offer, {oldPrice, oldInStock})` writes a row when price **or** stock changed, with `storeId` and `inStock`. Every writer (Quick Add, CSV, feed import) calls it this way.
   - **Verify:** tests: unchanged → 0 rows; price change → 1; stock-only change → 1; new offer → 1.

@@ -46,14 +46,24 @@ test('recomputeProduct with no usable offers clears fields', async () => {
   assert.strictEqual(await recomputeProduct(oid()), null);
 });
 
-test('recordPriceChange writes only on change', async () => {
+test('recordPriceChange: unchanged -> 0 rows, price -> 1, stock-only -> 1, new -> 1', async () => {
   const { mk } = await fixture();
-  const o = await mk(100, {});
-  assert.ok(await recordPriceChange(o, undefined)); // new offer
-  assert.strictEqual(await recordPriceChange(o, 100), null); // unchanged
+  const storeId = oid();
+  const o = await mk(100, { storeId });
+  assert.ok(await recordPriceChange(o, {})); // new offer
+  assert.strictEqual(await PriceHistory.countDocuments(), 1);
+  assert.strictEqual(await recordPriceChange(o, { oldPrice: 100, oldInStock: true }), null); // unchanged
+  assert.strictEqual(await PriceHistory.countDocuments(), 1);
   o.price = 90;
-  assert.ok(await recordPriceChange(o, 100));
+  assert.ok(await recordPriceChange(o, { oldPrice: 100, oldInStock: true })); // price change
   assert.strictEqual(await PriceHistory.countDocuments(), 2);
+  o.inStock = false;
+  const row = await recordPriceChange(o, { oldPrice: 90, oldInStock: true }); // stock-only change
+  assert.ok(row);
+  assert.strictEqual(row.inStock, false);
+  assert.strictEqual(row.price, 90);
+  assert.strictEqual(String(row.storeId), String(storeId));
+  assert.strictEqual(await PriceHistory.countDocuments(), 3);
 });
 
 test('computeValueMetric falls back to specs when the supplement block is empty (CSV imports)', () => {

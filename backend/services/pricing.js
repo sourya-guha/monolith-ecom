@@ -44,10 +44,21 @@ async function recomputeProduct(productId) {
   return product;
 }
 
-// Writes a PriceHistory row when the price changed (or the offer is new: oldPrice == null).
-async function recordPriceChange(offer, oldPrice) {
-  if (oldPrice != null && oldPrice === offer.price) return null;
-  return PriceHistory.create({ offerId: offer._id, productId: offer.productId, price: offer.price, at: new Date() });
+// The one PriceHistory writer (FR-31). Writes a row when the price OR the stock status changed,
+// or when the offer is new (no previous values). Every writer (Quick Add, CSV, feed import,
+// price refresh, admin edits) calls it the same way:
+//   recordPriceChange(offer, { oldPrice, oldInStock })   // values before the change
+//   recordPriceChange(offer, {})                        // new offer
+async function recordPriceChange(offer, prev = {}) {
+  const { oldPrice = null, oldInStock = null } = (prev && typeof prev === 'object') ? prev : { oldPrice: prev };
+  const isNew = oldPrice == null && oldInStock == null;
+  const priceChanged = oldPrice != null && oldPrice !== offer.price;
+  const stockChanged = oldInStock != null && !!oldInStock !== !!offer.inStock;
+  if (!isNew && !priceChanged && !stockChanged) return null;
+  return PriceHistory.create({
+    offerId: offer._id, productId: offer.productId, storeId: offer.storeId,
+    price: offer.price, inStock: offer.inStock !== false, at: new Date(),
+  });
 }
 
 module.exports = { recomputeProduct, recordPriceChange, computeValueMetric };
