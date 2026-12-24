@@ -108,7 +108,7 @@
   - **Files:** new `services/feeds/facts/index.js`, `facts/protein-powder.js`, new `models/FactReview.js`, new `scripts/extractFacts.js`, `test/facts.protein.test.js` (≥ 15 real label-panel fixtures, taken from feed text and kept only as test fixtures).
   - **Do:** match label-panel rows only (`Protein (g)`, `Serving size`, `Servings per container`, ingredient list for protein source). A marketing sentence must never produce a fact (include such fixtures as negative tests).
   - **Verify:** fixture tests pass, including the negative ones; `scripts/extractFacts.js --type protein-powder` dry run prints the hit rate per key. **Report the hit rate to the owner** (decides spec open question 1).
-- [ ] **T10.3 Scoring methods and coverage rule.** (FR-53, FR-54, design W10)
+- [x] **T10.3 Scoring methods and coverage rule.** *(done 2026-12-24, Agent C)* (FR-53, FR-54, design W10)
   - **Files:** `services/scoring.js`, `test/scoring.methods.test.js`.
   - **Do:** `percentile`, `value`, `lookup`, `bool`, `target`, `manual`; coverage ≥ 0.70 else `sanaviaScore:null`; only `scoring.status==='approved'` categories score. Keep v1 behaviour for `source:'computed'`.
   - **Verify:** tests for each method and the coverage boundary (0.69 → null, 0.70 → score); existing scoring tests still pass.

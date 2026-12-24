@@ -96,11 +96,153 @@ function sanaviaScore(scoreConfig, scores) {
   return den ? clamp(num / den) : null;
 }
 
+// ---------------------------------------------------------------------------------------------
+// v2 scoring sheets (FR-52 to FR-54, design W10). A category uses them when any scoreConfig entry
+// has a `method`. Categories without methods keep the v1 behaviour above.
+
+const MIN_COVERAGE = 0.7;
+const usesMethods = (category) => (category.scoreConfig || []).some((sc) => sc.method);
+
+// Which categories may show a Sanavia Score (FR-52):
+//   'approved' sheet → yes; 'draft' sheet → no;
+//   no sheet yet (no `scoring`, or status 'none') with v1 config → keeps its v1 score (decision, see progress/c.md).
+function scoringAllowed(category) {
+  const status = category.scoring?.status;
+  if (status === 'approved') return true;
+  if (status === 'draft') return false;
+  return !usesMethods(category);
+}
+
+// The method of an entry; entries without one map to the v1 meaning of `source`.
+function methodOf(sc) {
+  if (sc.method) return sc.method;
+  if (sc.source !== 'computed') return 'manual';
+  return sc.key === 'value' ? 'value' : 'percentile';
+}
+
+const hasListing = (p, registries) => (p.verifications || [])
+  .some((v) => registries.includes(v.registry) && (v.status === 'listed' || v.status === 'passed'));
+
+// Raw input of a factor for one product, or null when there's no data.
+function factValue(category, sc, p) {
+  const method = methodOf(sc);
+  const params = sc.params || {};
+  let raw = null;
+  if (method === 'manual') {
+    const s = p.scores instanceof Map ? p.scores.get(sc.key) : p.scores?.[sc.key];
+    raw = typeof s === 'number' && Number.isFinite(s) ? s : null;
+  } else if (method === 'value') {
+    raw = sc.specKey ? toNum(getSpec(p, sc.specKey)) : toNum(p.valueMetric);
+  } else if (method === 'bool' && Array.isArray(params.verifiedBy)) {
+    raw = hasListing(p, params.verifiedBy) ? true : (sc.specKey ? getSpec(p, sc.specKey) ?? null : null);
+  } else if (method === 'lookup') {
+    raw = getSpec(p, sc.specKey || sc.key) ?? null;
+  } else if (method === 'bool') {
+    raw = getSpec(p, sc.specKey || sc.key) ?? null;
+  } else {
+    const field = sc.specKey ? { key: sc.specKey } : resolveSpecField(category, sc);
+    raw = field ? toNum(getSpec(p, field.key)) : null;
+  }
+  if (raw == null && params.missingAs !== undefined) raw = params.missingAs;
+  return raw;
+}
+
+// target: 100 inside [lo, hi]; linear from 50 at 0 up to 100 at lo; linear from 100 at hi down to 50
+// at the safe upper limit; 20 above it.
+function targetScore(x, { lo, hi, upper } = {}) {
+  if (![lo, hi].every(Number.isFinite) || x < 0) return null;
+  if (x >= lo && x <= hi) return 100;
+  if (x < lo) return lo > 0 ? 50 + 50 * (x / lo) : 100;
+  if (Number.isFinite(upper) && x > upper) return 20;
+  if (Number.isFinite(upper) && upper > hi) return 100 - 50 * ((x - hi) / (upper - hi));
+  return 100;
+}
+
+const toBool = (v) => (typeof v === 'string' ? ['yes', 'true', '1'].includes(v.toLowerCase()) : !!v);
+
+// Factor score 0-100 (or null) for a raw value. `peerValues` are the raws of the whole type.
+function methodScore(method, raw, peerValues, params = {}) {
+  switch (method) {
+    case 'percentile': {
+      const pct = percentile(peerValues, toNum(raw));
+      if (pct == null) return null;
+      return params.better === 'low' ? 100 - pct : pct;
+    }
+    case 'value': {
+      const pct = percentile(peerValues, toNum(raw));
+      return pct == null ? null : 100 - pct;
+    }
+    case 'lookup': {
+      const v = params.table?.[String(raw)];
+      return typeof v === 'number' ? v : (typeof params.default === 'number' ? params.default : null);
+    }
+    case 'bool': return toBool(raw) ? 100 : 0;
+    case 'target': return targetScore(toNum(raw), params);
+    case 'manual': return toNum(raw);
+    default: return null;
+  }
+}
+
+// Scores one product against its peers (all published products of the type, itself included).
+// Returns { scores, coverage, sanaviaScore, missing }; sanaviaScore is null below 70% coverage.
+function scoreProduct(category, product, peers) {
+  const scores = {};
+  const missing = [];
+  let total = 0;
+  let used = 0;
+  let weighted = 0;
+  for (const sc of category.scoreConfig || []) {
+    const w = sc.weight ?? 1;
+    if (!(w > 0)) continue;
+    total += w;
+    const method = methodOf(sc);
+    const raw = factValue(category, sc, product);
+    let s = null;
+    if (raw != null) {
+      const field = !sc.specKey && method === 'percentile' ? resolveSpecField(category, sc) : null;
+      const params = { better: field?.compareBetter, ...(sc.params || {}) };
+      const peerValues = ['percentile', 'value'].includes(method)
+        ? peers.map((p) => toNum(factValue(category, sc, p))).filter((v) => v != null) : [];
+      s = methodScore(method, raw, peerValues, params);
+    }
+    if (s == null) { missing.push(sc.key); continue; }
+    s = clamp(s);
+    scores[sc.key] = s;
+    weighted += s * w;
+    used += w;
+  }
+  const coverage = total ? used / total : 0;
+  const ok = used > 0 && coverage + 1e-9 >= MIN_COVERAGE;
+  return { scores, coverage, sanaviaScore: ok ? clamp(weighted / used) : null, missing };
+}
+
+// v2 recompute for one category's products (documents). Manual sub-scores are kept as typed.
+async function recomputeWithMethods(category, products) {
+  const allowed = scoringAllowed(category);
+  for (const p of products) {
+    const r = scoreProduct(category, p, products);
+    const scores = new Map(p.scores || []);
+    for (const sc of category.scoreConfig || []) {
+      if (methodOf(sc) === 'manual') continue;
+      if (r.scores[sc.key] == null) scores.delete(sc.key);
+      else scores.set(sc.key, r.scores[sc.key]);
+    }
+    p.scores = scores;
+    p.scoreCoverage = Math.round(r.coverage * 100) / 100;
+    p.sanaviaScore = allowed ? r.sanaviaScore : null;
+    await p.save();
+  }
+  return products.length;
+}
+
 // Updates computed sub-scores + sanaviaScore for all published products of a category.
 async function recomputeCategoryScores(categoryId) {
   const category = await Category.findById(categoryId).lean();
   if (!category) return 0;
   const products = await Product.find({ categoryId, status: 'published' });
+  if (usesMethods(category) || ['draft', 'approved'].includes(category.scoring?.status)) {
+    return recomputeWithMethods(category, products);
+  }
   const computed = computeSubScores(category, products);
   for (const p of products) {
     const scores = new Map(p.scores || []);
@@ -115,4 +257,7 @@ async function recomputeCategoryScores(categoryId) {
   return products.length;
 }
 
-module.exports = { percentile, resolveSpecField, computeSubScores, sanaviaScore, recomputeCategoryScores };
+module.exports = {
+  percentile, resolveSpecField, computeSubScores, sanaviaScore, recomputeCategoryScores,
+  scoreProduct, methodScore, targetScore, scoringAllowed, MIN_COVERAGE,
+};
