@@ -6,7 +6,8 @@
 //   node scripts/switchChannel.js --restore data/channel-backup-<time>.json
 //
 // A link is only replaced when Cuelinks returns an affiliated link on the requested channel;
-// otherwise the old link stays and the offer is reported.
+// otherwise the old link stays and the offer is reported. With --include-paused, links whose
+// campaign is paused keep their URL but get the new cid, ready for when the campaign returns.
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env'), quiet: true });
 const fs = require('fs');
 const path = require('path');
@@ -15,6 +16,7 @@ const mongoose = require('mongoose');
 const args = process.argv.slice(2);
 const arg = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const commit = args.includes('--commit');
+const keepPaused = args.includes('--include-paused'); // also move links whose campaign is paused
 const restoreFile = arg('--restore');
 const channel = arg('--channel') || process.env.CUELINKS_CHANNEL_ID;
 if (channel) process.env.CUELINKS_CHANNEL_ID = channel; // read by convertLink
@@ -46,6 +48,15 @@ async function main() {
   for (const o of todo) {
     try {
       const r = await cuelinks.convertLink(o.storeUrl);
+      if (!r.affiliated && keepPaused) {
+        // Campaign paused: keep the existing link but move its cid, so it earns on the new channel
+        // as soon as Cuelinks lists the store again.
+        const u = new URL(o.affiliateUrl);
+        u.searchParams.set('cid', String(target));
+        changed.push({ _id: o._id, affiliateUrl: o.affiliateUrl, next: u.toString() });
+        console.log(`  ${o._id}  cid ${cidOf(o.affiliateUrl)} -> ${target}  ${new URL(o.storeUrl).hostname} (campaign paused; cid only)`);
+        continue;
+      }
       if (!r.affiliated || cidOf(r.trackingUrl) !== String(target)) {
         failed.push({ id: o._id, why: r.affiliated ? `got cid ${cidOf(r.trackingUrl)}` : 'not affiliated' });
         continue;
